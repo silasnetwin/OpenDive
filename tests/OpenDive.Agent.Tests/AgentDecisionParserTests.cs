@@ -118,6 +118,51 @@ public sealed class AgentDecisionParserTests
     }
 
     [Fact]
+    public void Parse_NumericFinalAnswer_IsCoercedToString()
+    {
+        const string json = """{ "summary": "Antwort", "done": true, "finalAnswer": 4 }""";
+
+        var decision = _parser.Parse(json, _tree);
+
+        Assert.Equal("4", decision.FinalAnswer);
+    }
+
+    [Fact]
+    public void Parse_StructuredFinalAnswer_IsKeptAsRawJson()
+    {
+        const string json = """{ "summary": "Antwort", "done": true, "finalAnswer": { "wert": 4 } }""";
+
+        var decision = _parser.Parse(json, _tree);
+
+        Assert.Contains("wert", decision.FinalAnswer, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Parse_ExplicitNoneVerification_IsNormalizedToNull()
+    {
+        const string json = """
+            { "summary": "Antwort", "done": true, "finalAnswer": "4", "verification": { "kind": "None" } }
+            """;
+
+        var decision = _parser.Parse(json, _tree);
+
+        Assert.Null(decision.Verification);
+    }
+
+    [Fact]
+    public void Parse_NoneVerificationWithExpectedText_IsKeptForTheLoopToReject()
+    {
+        const string json = """
+            { "summary": "X", "actions": [ { "kind": "presskey", "key": "Enter" } ], "done": true, "verification": { "kind": "None", "expectedText": "ok" } }
+            """;
+
+        var decision = _parser.Parse(json, _tree);
+
+        Assert.NotNull(decision.Verification);
+        Assert.Equal(OpenDive.Core.Agent.VerificationKind.None, decision.Verification!.Kind);
+    }
+
+    [Fact]
     public void Parse_PointOnlyClick_IsAllowed()
     {
         const string json = """

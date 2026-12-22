@@ -366,6 +366,7 @@
 
                                     <Grid Grid.Column="0" VerticalAlignment="Center">
                                         <TextBox x:Name="PromptBox"
+                                                 AutomationProperties.Name="Ziel"
                                                  Padding="0"
                                                  Background="Transparent"
                                                  BorderThickness="0"
@@ -410,6 +411,7 @@
                                     </Border>
 
                                     <Button Grid.Column="2"
+                                            AutomationProperties.Name="Aufgabe senden"
                                             Command="{Binding RunCommand}"
                                             Style="{StaticResource SendButtonStyle}"
                                             ToolTip="{Binding RunButtonLabel}"
@@ -418,6 +420,7 @@
                             </Border>
 
                             <Button Grid.Column="3"
+                                    AutomationProperties.Name="Spracheingabe"
                                     Command="{Binding ToggleMicrophoneCommand}"
                                     Style="{StaticResource MicrophoneButton}"
                                     ToolTip="{Binding MicrophoneTooltip}">
@@ -425,6 +428,7 @@
                             </Button>
 
                             <Button Grid.Column="4"
+                                    AutomationProperties.Name="Agent stoppen"
                                     Command="{Binding StopCommand}"
                                     Style="{StaticResource StopButton}"
                                     ToolTip="Agent stoppen (Esc Esc)">

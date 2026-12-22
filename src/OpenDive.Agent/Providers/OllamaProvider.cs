@@ -36,6 +36,8 @@ public sealed class OllamaProvider : IVisionLanguageProvider
             messages,
             stream = false,
             format = "json",
+            // OpenDive consumes only the JSON decision, never reasoning text.
+            think = false,
             options = new
             {
                 temperature = request.Temperature,

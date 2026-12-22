@@ -116,7 +116,7 @@ public sealed partial class FlaUiAutomationService : IUiAutomationService
         var rootWindow = options.WindowHandle is > 0
             ? new IntPtr(options.WindowHandle.Value)
             : options.ForegroundWindowOnly
-                ? foregroundWindow
+                ? ResolveObservationWindow(foregroundWindow)
                 : IntPtr.Zero;
         string? windowTitle = null;
         var rootProcessId = 0;
@@ -432,6 +432,65 @@ public sealed partial class FlaUiAutomationService : IUiAutomationService
         public void Fail(Exception exception) => _completion.TrySetException(exception);
     }
 
+    /// <summary>
+    /// The pill is focused while the user types a goal, so the foreground window is
+    /// often OpenDive itself. In that case observe the topmost other application
+    /// instead of the agent's own HUD.
+    /// </summary>
+    private static IntPtr ResolveObservationWindow(IntPtr foreground)
+    {
+        if (foreground == IntPtr.Zero || !BelongsToCurrentProcess(foreground))
+        {
+            return foreground;
+        }
+
+        var candidate = GetTopWindow(IntPtr.Zero);
+        while (candidate != IntPtr.Zero)
+        {
+            if (candidate != foreground
+                && IsWindowVisible(candidate)
+                && GetWindowTextLength(candidate) > 0
+                && !BelongsToCurrentProcess(candidate)
+                && (GetWindowLong(candidate, GwlExStyle) & WsExToolWindow) == 0)
+            {
+                return candidate;
+            }
+
+            candidate = GetWindow(candidate, GwHwndNext);
+        }
+
+        return foreground;
+    }
+
+    private static bool BelongsToCurrentProcess(IntPtr window)
+    {
+        _ = GetWindowThreadProcessId(window, out var processId);
+        return processId == (uint)Environment.ProcessId;
+    }
+
     [LibraryImport("user32.dll")]
     private static partial IntPtr GetForegroundWindow();
+
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr GetTopWindow(IntPtr window);
+
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr GetWindow(IntPtr window, uint command);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsWindowVisible(IntPtr window);
+
+    [LibraryImport("user32.dll", EntryPoint = "GetWindowTextLengthW")]
+    private static partial int GetWindowTextLength(IntPtr window);
+
+    [LibraryImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    private static partial int GetWindowLong(IntPtr window, int index);
+
+    [LibraryImport("user32.dll")]
+    private static partial uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+
+    private const uint GwHwndNext = 2;
+    private const int GwlExStyle = -20;
+    private const int WsExToolWindow = 0x00000080;
 }

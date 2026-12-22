@@ -30,6 +30,7 @@ public sealed class AgentDecisionParser
         AllowTrailingCommas = true,
         PropertyNameCaseInsensitive = true,
         ReadCommentHandling = JsonCommentHandling.Skip,
+        Converters = { new LenientStringConverter() },
     };
 
     public AgentDecision Parse(string text, UiTreeSnapshot uiTree)
@@ -125,11 +126,20 @@ public sealed class AgentDecisionParser
             dto.TargetId);
     }
 
-    private static AgentVerificationSpec ParseVerification(
+    private static AgentVerificationSpec? ParseVerification(
         AgentVerificationDto dto,
         IReadOnlyDictionary<string, UiElementSnapshot> elements)
     {
         var kind = ParseVerificationKind(dto.Kind);
+        if (kind == VerificationKind.None
+            && string.IsNullOrWhiteSpace(dto.TargetId)
+            && string.IsNullOrWhiteSpace(dto.ExpectedValue)
+            && string.IsNullOrWhiteSpace(dto.ExpectedText))
+        {
+            // Models often emit {"kind":"None"} instead of omitting the object.
+            return null;
+        }
+
         var targetElement = ResolveTarget(dto.TargetId, elements);
         return new AgentVerificationSpec(
             kind,
