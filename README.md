@@ -4,7 +4,7 @@ Lokaler, quelloffener Computer-Use-Agent für Windows 11 – als funktionaler, e
 
 OpenDive kombiniert Bildschirmwahrnehmung, Windows UI Automation, präzise Eingaben, ein transparentes Overlay und eine Safety-Schicht, die auch bei Modellfehlern nicht umgangen werden kann. Standardmäßig läuft alles lokal; Cloud-Modelle sind optional und müssen bewusst konfiguriert werden.
 
-> **Status: Phase 1 – Grundgerüst.** Tray-App, Floating Pill, globaler Hotkey, Single-Instance-Aktivierung, Einstellungs-Persistenz und Monitor-/DPI-Geometrie sind umgesetzt. Agent, Capture, Voice und Overlay folgen in den nächsten Phasen.
+> **Status: Phase 2 – Perception.** Tray-App, Floating Pill, Hotkey, Single-Instance, Settings und Monitor-/DPI-Geometrie sind umgesetzt. Zusätzlich stehen DXGI-Screen-Capture mit GDI-Fallback, UI-Automation-Parsing und kombinierte Screen-Observations bereit. Agent, Voice und Overlay folgen in den nächsten Phasen.
 
 ## Anforderungen
 
@@ -20,7 +20,7 @@ dotnet test OpenDive.slnx -c Release
 dotnet run --project src/OpenDive.App -c Release
 ```
 
-Die App startet im System-Tray. `Ctrl+Shift+Space` zeigt oder versteckt die Floating Pill, `Esc` blendet sie aus. Über das Tray-Menü erreichst du Einstellungen und Beenden.
+Die App startet im System-Tray. `Ctrl+Alt+D` zeigt oder versteckt die Floating Pill, `Esc` blendet sie aus. Über das Tray-Menü erreichst du Einstellungen und Beenden.
 
 Ein Start ohne Oberfläche für die interne Verdrahtungsprüfung:
 
@@ -30,9 +30,17 @@ dotnet run --project src/OpenDive.App -c Release -- --self-test
 
 Das Ergebnis landet unter `%TEMP%\OpenDive-self-test.txt`.
 
+Eine Perception-Observation inklusive Screenshot, UI-Automation-Baum und Metadaten schreibt der Diagnose-Modus:
+
+```powershell
+dotnet run --project src/OpenDive.App -c Release -- --diagnostics observation --output "$env:TEMP\OpenDive-diag"
+```
+
+Der Ordner enthält `observation.json`, `uia.json`, `uia.txt` und pro Monitor ein PNG. **Diese Dateien enthalten Bildschirminhalt und sind entsprechend sensibel zu behandeln.**
+
 ## Datenschutz und Datenablage
 
-Standardmäßig werden keine Screenshots, Audioaufnahmen oder Telemetrie gespeichert oder hochgeladen. Nicht-geheime Einstellungen und rotierte Logs liegen unter `%LOCALAPPDATA%\OpenDive`. API-Keys werden in späteren Phasen ausschließlich DPAPI-geschützt abgelegt und nie in Logs oder Settings-JSON geschrieben.
+Standardmäßig werden keine Screenshots, Audioaufnahmen oder Telemetrie gespeichert oder hochgeladen. Der Diagnose-Modus ist die bewusste Ausnahme und schreibt nur auf expliziten Aufruf. Nicht-geheime Einstellungen und rotierte Logs liegen unter `%LOCALAPPDATA%\OpenDive`. API-Keys werden in späteren Phasen ausschließlich DPAPI-geschützt abgelegt und nie in Logs oder Settings-JSON geschrieben.
 
 ## Safety
 
@@ -66,7 +74,7 @@ scripts/                Build, Test, Icon-Erzeugung
 | Phase | Inhalt |
 |---|---|
 | 1 | Fundament, Tray, Pill, Hotkey, Settings, Single-Instance |
-| 2 | High-Speed Screen Capture und UI-Automation-Parser |
+| 2 | High-Speed Screen Capture und UI-Automation-Parser – **umgesetzt** |
 | 3 | Input-Engine, Safety-Gates, `Esc Esc`-Kill-Switch |
 | 4 | Transparentes Multi-Monitor-Annotations-Overlay |
 | 5 | LLM-Vision-Agent-Loop, Ollama und Cloud-Provider, DPAPI |

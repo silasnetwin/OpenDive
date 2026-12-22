@@ -1,5 +1,7 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,7 +12,11 @@ using OpenDive.App.ViewModels;
 using OpenDive.App.Views;
 using OpenDive.Core.Display;
 using OpenDive.Core.Hotkeys;
+using OpenDive.Core.Perception;
 using OpenDive.Core.Settings;
+using OpenDive.Perception.Capture;
+using OpenDive.Perception.Observation;
+using OpenDive.Perception.UiAutomation;
 using OpenDive.Platform;
 using OpenDive.Platform.Display;
 using OpenDive.Platform.Settings;
@@ -46,6 +52,17 @@ public partial class App : Application
         if (HasArgument(e.Args, "--self-test"))
         {
             var exitCode = AppSelfTest.RunAsync(_services!, _settings).GetAwaiter().GetResult();
+            Shutdown(exitCode);
+            return;
+        }
+
+        if (TryGetArgumentValue(e.Args, "--diagnostics", out var diagnostic)
+            && string.Equals(diagnostic, "observation", StringComparison.OrdinalIgnoreCase))
+        {
+            var outputDirectory = TryGetArgumentValue(e.Args, "--output", out var configuredOutput)
+                ? configuredOutput
+                : Path.Combine(Path.GetTempPath(), $"OpenDive-diagnostics-{DateTime.Now:yyyyMMdd-HHmmss}");
+            var exitCode = RunObservationDiagnosticsAsync(outputDirectory).GetAwaiter().GetResult();
             Shutdown(exitCode);
             return;
         }
@@ -106,6 +123,11 @@ public partial class App : Application
         services.AddSingleton(_paths);
         services.AddSingleton<ISettingsStore, JsonSettingsStore>();
         services.AddSingleton<IMonitorService, WindowsMonitorService>();
+        services.AddSingleton<FrameBroker>();
+        services.AddSingleton<IScreenCaptureService, DxgiScreenCaptureService>();
+        services.AddSingleton<IUiAutomationService, FlaUiAutomationService>();
+        services.AddSingleton<FrameImageEncoder>();
+        services.AddSingleton<IObservationService, ObservationService>();
         services.AddSingleton<PillViewModel>();
         services.AddSingleton<PillWindow>();
         services.AddSingleton<PillPositioner>();
@@ -135,7 +157,7 @@ public partial class App : Application
         var gestureText = _settings.General.TogglePillHotkey;
         if (!HotkeyGesture.TryParse(gestureText, out var gesture))
         {
-            gesture = new HotkeyGesture(HotkeyModifiers.Control | HotkeyModifiers.Shift, "Space");
+            gesture = new HotkeyGesture(HotkeyModifiers.Control | HotkeyModifiers.Alt, "D");
             _logger?.LogWarning(
                 "Configured hotkey '{Hotkey}' is invalid; falling back to {Fallback}.",
                 gestureText,
@@ -146,6 +168,7 @@ public partial class App : Application
         {
             _hotkeyService = new GlobalHotkeyService(gesture);
             _hotkeyService.Pressed += (_, _) => TogglePill();
+            _logger?.LogInformation("Global hotkey {Hotkey} registered.", gesture);
         }
         catch (Exception exception)
         {
@@ -230,6 +253,102 @@ public partial class App : Application
         }
     }
 
+    private async Task<int> RunObservationDiagnosticsAsync(string outputDirectory)
+    {
+        try
+        {
+            Directory.CreateDirectory(outputDirectory);
+            var observationService = _services!.GetRequiredService<IObservationService>();
+            var observation = await observationService.CaptureAsync(new ObservationOptions
+            {
+                IncludeAllMonitors = true,
+                MaxImageDimension = 0,
+                ImageFormat = ObservationImageFormat.Png,
+                Ui = new UiCaptureOptions
+                {
+                    MaxNodes = 800,
+                    MaxDepth = 24,
+                    Timeout = TimeSpan.FromSeconds(3),
+                },
+            }).ConfigureAwait(false);
+
+            var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true };
+            var payload = new
+            {
+                observation.CapturedAt,
+                observation.Cursor,
+                observation.IsDegraded,
+                observation.Warnings,
+                Ui = new
+                {
+                    observation.Ui.WindowTitle,
+                    observation.Ui.ProcessId,
+                    observation.Ui.ProcessName,
+                    observation.Ui.ForegroundWindowHandle,
+                    observation.Ui.Truncated,
+                    observation.Ui.TimedOut,
+                    observation.Ui.HadErrors,
+                    ElapsedMs = observation.Ui.Elapsed.TotalMilliseconds,
+                    observation.Ui.Elements,
+                },
+                Monitors = observation.Monitors.Select(monitor => new
+                {
+                    monitor.Monitor.DeviceName,
+                    monitor.Monitor.Bounds,
+                    monitor.Monitor.WorkArea,
+                    monitor.Monitor.Dpi,
+                    monitor.Monitor.IsPrimary,
+                    Image = new
+                    {
+                        monitor.Image.MediaType,
+                        monitor.Image.Width,
+                        monitor.Image.Height,
+                        Bytes = monitor.Image.Data.Length,
+                    },
+                    monitor.DirtyRects,
+                }),
+            };
+
+            await File.WriteAllTextAsync(
+                Path.Combine(outputDirectory, "observation.json"),
+                JsonSerializer.Serialize(payload, jsonOptions)).ConfigureAwait(false);
+            await File.WriteAllTextAsync(
+                Path.Combine(outputDirectory, "uia.json"),
+                JsonSerializer.Serialize(observation.Ui, jsonOptions)).ConfigureAwait(false);
+            await File.WriteAllTextAsync(
+                Path.Combine(outputDirectory, "uia.txt"),
+                UiTreeTextFormatter.Format(observation.Ui)).ConfigureAwait(false);
+
+            for (var index = 0; index < observation.Monitors.Count; index++)
+            {
+                var monitor = observation.Monitors[index];
+                var extension = monitor.Image.MediaType == "image/png" ? "png" : "jpg";
+                var fileName = $"monitor-{index}-{SanitizeFileName(monitor.Monitor.DeviceName)}.{extension}";
+                await File.WriteAllBytesAsync(
+                    Path.Combine(outputDirectory, fileName),
+                    monitor.Image.Data).ConfigureAwait(false);
+            }
+
+            _logger?.LogInformation(
+                "Observation diagnostics written to {OutputDirectory}: {MonitorCount} monitor(s), {ElementCount} UI element(s).",
+                outputDirectory,
+                observation.Monitors.Count,
+                observation.Ui.Elements.Count);
+
+            return observation.Monitors.Count > 0 ? 0 : 2;
+        }
+        catch (Exception exception)
+        {
+            _logger?.LogError(exception, "Observation diagnostics failed.");
+            return 1;
+        }
+    }
+
+    private static string SanitizeFileName(string value) =>
+        string.Concat(value.Select(character => char.IsLetterOrDigit(character) || character is '.' or '-' or '_'
+            ? character
+            : '_'));
+
     private void ShowSettings()
     {
         if (_paths is null)
@@ -308,4 +427,28 @@ public partial class App : Application
 
     private static bool HasArgument(IEnumerable<string> arguments, string expected) =>
         arguments.Any(argument => string.Equals(argument, expected, StringComparison.OrdinalIgnoreCase));
+
+    private static bool TryGetArgumentValue(
+        IReadOnlyList<string> arguments,
+        string name,
+        [NotNullWhen(true)] out string? value)
+    {
+        for (var index = 0; index < arguments.Count - 1; index++)
+        {
+            if (!string.Equals(arguments[index], name, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var candidate = arguments[index + 1];
+            if (!candidate.StartsWith("--", StringComparison.Ordinal))
+            {
+                value = candidate;
+                return true;
+            }
+        }
+
+        value = null;
+        return false;
+    }
 }

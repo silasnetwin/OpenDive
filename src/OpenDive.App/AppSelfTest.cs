@@ -40,8 +40,8 @@ internal static class AppSelfTest
             }),
             ("Hotkey parse/format", () =>
             {
-                if (!HotkeyGesture.TryParse("Ctrl+Shift+Space", out var gesture)
-                    || gesture.ToString() != "Ctrl+Shift+Space")
+                if (!HotkeyGesture.TryParse("Ctrl+Alt+D", out var gesture)
+                    || gesture.ToString() != "Ctrl+Alt+D")
                 {
                     throw new InvalidOperationException("Hotkey roundtrip failed.");
                 }

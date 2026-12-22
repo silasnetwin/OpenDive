@@ -18,7 +18,7 @@ public sealed record GeneralSettings
 {
     public bool StartMinimized { get; init; } = true;
 
-    public string TogglePillHotkey { get; init; } = "Ctrl+Shift+Space";
+    public string TogglePillHotkey { get; init; } = "Ctrl+Alt+D";
 }
 
 public sealed record PillSettings

@@ -11,7 +11,7 @@ public sealed class AppSettingsTests
 
         Assert.Equal(AppSettings.CurrentSchemaVersion, settings.SchemaVersion);
         Assert.True(settings.General.StartMinimized);
-        Assert.Equal("Ctrl+Shift+Space", settings.General.TogglePillHotkey);
+        Assert.Equal("Ctrl+Alt+D", settings.General.TogglePillHotkey);
         Assert.False(settings.Pill.HasSavedPosition);
     }
 

@@ -6,6 +6,7 @@ public sealed class HotkeyGestureTests
 {
     [Theory]
     [InlineData("Ctrl+Shift+Space", "Ctrl+Shift+Space")]
+    [InlineData("ctrl+alt+d", "Ctrl+Alt+D")]
     [InlineData("shift+ctrl+esc", "Ctrl+Shift+Escape")]
     [InlineData("Alt+F12", "Alt+F12")]
     [InlineData("Win+Ctrl+a", "Ctrl+Win+A")]

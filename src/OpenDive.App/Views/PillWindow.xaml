@@ -119,7 +119,7 @@
                         <TextBlock Margin="0,0,8,0"
                                    FontSize="10"
                                    Foreground="#64748B"
-                                   Text="Ctrl+Shift+Space"
+                                   Text="Ctrl+Alt+D"
                                    VerticalAlignment="Center" />
                         <Button Command="{Binding HideCommand}"
                                 Content="×"

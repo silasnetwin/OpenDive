@@ -21,6 +21,17 @@ Die Architektur ist bewusst lokal-first. Externe Provider sind austauschbare Ada
 
 `OpenDive.Core` referenziert weder WPF noch Win32. Windows-spezifische Details bleiben in `OpenDive.Platform` oder dem jeweiligen Feature-Modul.
 
+## Perception (Phase 2)
+
+- **Capture:** Pro Monitor eine DXGI-Desktop-Duplication-Session. Der Frame wird in eine Staging-Textur kopiert, gemappt und als BGRA-Puffer mit Stride übernommen. Dirty- und Move-Rects werden vor `ReleaseFrame` ausgelesen.
+- **Fallback:** Wenn Duplication nicht verfügbar ist (RDP, geschützte Inhalte, Sonderfälle), erfasst BitBlt den Monitor über GDI. Der Frame wird als `UsedFallback` markiert.
+- **Frame-Broker:** hält nur den neuesten Frame je Monitor. Langsame Konsumenten verpassen Frames statt eine Queue anwachsen zu lassen.
+- **UI Automation:** alle UIA-Aufrufe laufen seriell auf einem dedizierten MTA-Thread. Der Parser startet am Vordergrundfenster, nutzt den Control View Walker, begrenzt Tiefe/Knoten, prüft eine Deadline zwischen Knoten und gibt bei Problemen einen Teilbaum mit Flags zurück.
+- **Stabile IDs:** Elemente erhalten pro Observation IDs wie `e0007`; Kinder verweisen über `ParentId` auf den nächsten eingefügten Vorfahren.
+- **Privacy:** `IsPassword`-Elemente liefern `Value = null`. Werte werden niemals für Passwortfelder gelesen.
+- **Observation:** kombiniert UIA-Baum, Monitorbilder, Cursorposition, Monitor-Metadaten und Warnungen. Bilder werden skalierbar als PNG/JPEG kodiert.
+- **Diagnose:** `--diagnostics observation --output <dir>` schreibt Metadaten-JSON, UIA-JSON/-Text und PNGs. Die Dateien enthalten Bildschirminhalt und sind sensibel.
+
 ## Threading
 
 - **UI-Thread (STA):** WPF-Fenster, Commands, Overlay-Erzeugung, Bestätigungsdialoge.

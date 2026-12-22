@@ -5,7 +5,7 @@ Jede Phase endet mit einem kompilierbaren, testbaren Stand und einem Commit.
 | Phase | Ziel | Status |
 |---|---|---|
 | 1 | Solution, Repo, Tray-App, Floating Pill, Hotkey, Settings, Single-Instance | **umgesetzt** |
-| 2 | High-Speed Screen Capture (DXGI) + UI-Automation-Parser + Observation | geplant |
+| 2 | High-Speed Screen Capture (DXGI) + UI-Automation-Parser + Observation | **umgesetzt** |
 | 3 | Input-Engine (`SendInput`), Safety-Gates, `Esc Esc`-Kill-Switch | geplant |
 | 4 | Transparentes Multi-Monitor-Annotations-Overlay | geplant |
 | 5 | LLM-Vision-Agent-Loop, Ollama + Cloud-Provider, DPAPI-Secrets | geplant |
@@ -27,11 +27,16 @@ Erreicht:
 
 ## Phase 2 – Perception
 
-- DXGI Desktop Duplication pro Monitor, Dirty Rects, Fallback per BitBlt
-- Frame-Broker ohne Queue-Wachstum
-- UIA-Baum mit Caching, Filterung, Timeouts und stabilen Element-IDs
-- kombinierte `ScreenObservation`
-- Diagnose-Modus für JSON, PNG und UIA-Baum
+Erreicht:
+
+- DXGI Desktop Duplication pro Monitor mit Dirty-/Move-Rects
+- GDI/BitBlt-Fallback, wenn Duplication nicht verfügbar ist
+- Frame-Broker ohne Queue-Wachstum (Latest Frame per Monitor)
+- UIA-Parser auf eigenem MTA-Worker mit Limits, Deadline und stabilen Element-IDs
+- Passwortwerte werden weder gelesen noch serialisiert
+- kombinierte `ScreenObservation` aus Screenshot, UIA, Cursor und Monitor-Metadaten
+- Diagnose-Modus `--diagnostics observation` für JSON, UIA-Text und PNG pro Monitor
+- Unit-Tests für Dirty-Rects, Frame-Broker, UIA-Formatierung und Bildkodierung
 
 ## Phase 3 – Automation und Safety
 

@@ -6,7 +6,9 @@ OpenDive wird unter der MIT-Lizenz veröffentlicht. Folgende Abhängigkeiten wer
 |---|---|---|
 | .NET / WPF / Windows Desktop Runtime | MIT | Laufzeit und UI |
 | CommunityToolkit.Mvvm | MIT | MVVM, Observable Models, Commands |
+| FlaUI.UIA3 / FlaUI.Core | MIT | UI Automation |
 | H.NotifyIcon.Wpf | MIT | System-Tray-Icon |
+| Vortice.Direct3D11 / Vortice.DXGI | MIT | DXGI Desktop Duplication und D3D11 |
 | Microsoft.Extensions.DependencyInjection | MIT | Komposition |
 | Microsoft.Extensions.Logging / Abstractions | MIT | Logging-Fassade |
 | Serilog | Apache-2.0 | Logging |
