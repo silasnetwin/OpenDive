@@ -1,10 +1,13 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using OpenDive.Agent.Providers;
 using OpenDive.Core;
 using OpenDive.Core.Agent;
 using OpenDive.Core.Settings;
+using OpenDive.Core.Voice;
 using OpenDive.Platform;
+using OpenDive.Voice.Transcription;
 
 namespace OpenDive.App.ViewModels;
 
@@ -15,6 +18,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
     private readonly ISettingsStore _settingsStore;
     private readonly ISecretStore _secretStore;
     private readonly ProviderFactory _providerFactory;
+    private readonly ISpeechSynthesizer _synthesizer;
     private AppSettings _settings;
 
     [ObservableProperty]
@@ -56,12 +60,43 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
     [ObservableProperty]
     private ModelDescriptor? _selectedDiscoveredModel;
 
+    [ObservableProperty]
+    private bool _enableVoiceInput;
+
+    [ObservableProperty]
+    private bool _enableTextToSpeech;
+
+    [ObservableProperty]
+    private string _whisperModel = string.Empty;
+
+    [ObservableProperty]
+    private string _whisperLanguage = "auto";
+
+    [ObservableProperty]
+    private string _sileroVadModel = string.Empty;
+
+    [ObservableProperty]
+    private string _sherpaModelDirectory = string.Empty;
+
+    [ObservableProperty]
+    private string _transcriptionBackend = "Whisper";
+
+    [ObservableProperty]
+    private int _voiceThreads = 4;
+
+    [ObservableProperty]
+    private string _voiceStatusText = string.Empty;
+
+    [ObservableProperty]
+    private string _voiceTestStatus = string.Empty;
+
     public SettingsWindowViewModel(
         AppPaths paths,
         AppSettings settings,
         ISettingsStore settingsStore,
         ISecretStore secretStore,
-        ProviderFactory providerFactory)
+        ProviderFactory providerFactory,
+        ISpeechSynthesizer synthesizer)
     {
         Paths = paths ?? throw new ArgumentNullException(nameof(paths));
         ArgumentNullException.ThrowIfNull(settings);
@@ -69,6 +104,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
         _settingsStore = settingsStore ?? throw new ArgumentNullException(nameof(settingsStore));
         _secretStore = secretStore ?? throw new ArgumentNullException(nameof(secretStore));
         _providerFactory = providerFactory ?? throw new ArgumentNullException(nameof(providerFactory));
+        _synthesizer = synthesizer ?? throw new ArgumentNullException(nameof(synthesizer));
         HotkeyText = settings.General.TogglePillHotkey;
         VersionText = $"{AppInfo.Name} {AppInfo.VersionText}";
         Providers =
@@ -90,6 +126,15 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
         _codexArguments = settings.Agent.CodexArguments;
         _allowCloudScreenshots = settings.Agent.AllowCloudScreenshots;
         _enableFastPath = settings.Agent.EnableFastPath;
+        _enableVoiceInput = settings.Voice.EnableVoiceInput;
+        _enableTextToSpeech = settings.Voice.EnableTextToSpeech;
+        _whisperModel = settings.Voice.WhisperModel;
+        _whisperLanguage = settings.Voice.WhisperLanguage;
+        _sileroVadModel = settings.Voice.SileroVadModel;
+        _sherpaModelDirectory = settings.Voice.SherpaModelDirectory;
+        _transcriptionBackend = settings.Voice.TranscriptionBackend;
+        _voiceThreads = settings.Voice.Threads;
+        RefreshVoiceAvailability();
     }
 
     public event EventHandler<AppSettings>? Saved;
@@ -101,6 +146,8 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
     public string VersionText { get; }
 
     public IReadOnlyList<ProviderOption> Providers { get; }
+
+    public IReadOnlyList<string> TranscriptionBackends { get; } = ["Whisper", "SherpaOnnx"];
 
     public ObservableCollection<ModelDescriptor> DiscoveredModels { get; } = [];
 
@@ -133,6 +180,17 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
                 CodexArguments = CodexArguments.Trim(),
                 AllowCloudScreenshots = AllowCloudScreenshots,
                 EnableFastPath = EnableFastPath,
+            },
+            Voice = _settings.Voice with
+            {
+                EnableVoiceInput = EnableVoiceInput,
+                EnableTextToSpeech = EnableTextToSpeech,
+                WhisperModel = WhisperModel.Trim(),
+                WhisperLanguage = WhisperLanguage.Trim(),
+                SileroVadModel = SileroVadModel.Trim(),
+                SherpaModelDirectory = SherpaModelDirectory.Trim(),
+                TranscriptionBackend = TranscriptionBackend,
+                Threads = Math.Clamp(VoiceThreads, 1, 16),
             },
         };
         await _settingsStore.SaveAsync(_settings).ConfigureAwait(true);
@@ -233,6 +291,12 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
         }
     }
 
+    partial void OnWhisperModelChanged(string value) => RefreshVoiceAvailability();
+
+    partial void OnSileroVadModelChanged(string value) => RefreshVoiceAvailability();
+
+    partial void OnSherpaModelDirectoryChanged(string value) => RefreshVoiceAvailability();
+
     private AgentSettings CurrentAgentSettings() => _settings.Agent with
     {
         ActiveProvider = SelectedProvider,
@@ -243,4 +307,39 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
         CodexCommand = CodexCommand.Trim(),
         CodexArguments = CodexArguments.Trim(),
     };
+
+    public void RefreshVoiceAvailability()
+    {
+        var models = Paths.ModelsDirectory;
+        var whisper = TranscriberFactory.Resolve(models, WhisperModel);
+        var silero = TranscriberFactory.Resolve(models, SileroVadModel);
+        var sherpa = TranscriberFactory.Resolve(models, SherpaModelDirectory);
+        VoiceStatusText = string.Join(
+            "   ·   ",
+            $"Whisper: {(File.Exists(whisper) ? "gefunden" : "fehlt")}",
+            $"Silero-VAD: {(File.Exists(silero) ? "gefunden" : "fehlt (Energy-Fallback)")}",
+            $"Sherpa: {(Directory.Exists(sherpa) ? "gefunden" : "fehlt")}");
+        VoiceStatusText += $"   ·   Modelle: {models}";
+    }
+
+    public async Task TestSpeechAsync()
+    {
+        if (!_synthesizer.IsAvailable)
+        {
+            VoiceTestStatus = "Windows-SAPI ist nicht verfügbar.";
+            return;
+        }
+
+        VoiceTestStatus = "Testansage läuft …";
+        try
+        {
+            await _synthesizer.SpeakAsync("Hallo, ich bin OpenDive. Die lokale Sprachausgabe funktioniert.")
+                .ConfigureAwait(true);
+            VoiceTestStatus = "Testansage beendet.";
+        }
+        catch (Exception exception)
+        {
+            VoiceTestStatus = $"Testansage fehlgeschlagen: {exception.Message}";
+        }
+    }
 }

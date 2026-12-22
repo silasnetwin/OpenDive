@@ -3,15 +3,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
-        <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0B1120" />
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#151C2C" />
-        <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#1E293B" />
-        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F8FAFC" />
-        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#94A3B8" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#22D3EE" />
-        <SolidColorBrush x:Key="AccentMutedBrush" Color="#164E63" />
-        <SolidColorBrush x:Key="AppBorderBrush" Color="#334155" />
-        <SolidColorBrush x:Key="DangerBrush" Color="#FB7185" />
+        <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0B0B0E" />
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#141418" />
+        <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#1F2028" />
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F1F5F9" />
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A1A7B8" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#8AEBFF" />
+        <SolidColorBrush x:Key="AccentMutedBrush" Color="#312E81" />
+        <SolidColorBrush x:Key="AppBorderBrush" Color="#2C2E3A" />
+        <SolidColorBrush x:Key="DangerBrush" Color="#FF6B6B" />
+        <SolidColorBrush x:Key="WarningBrush" Color="#FFB957" />
+        <SolidColorBrush x:Key="SuccessBrush" Color="#34D399" />
 
         <Style x:Key="SecondaryButtonStyle" TargetType="{x:Type Button}">
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
@@ -34,7 +36,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonBorder" Property="Background" Value="#273449" />
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#282933" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.8" />

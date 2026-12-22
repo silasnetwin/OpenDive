@@ -29,31 +29,58 @@ internal static class PillSnapshotRenderer
         var size = new Size(window.Width, window.Height);
         var states = new (string Name, Action Apply)[]
         {
-            ("idle", () => viewModel.ApplyStatus(new AgentRuntimeStatus(
-                AgentState.Idle,
-                "Bereit",
-                0,
-                IsRunning: false,
-                IsPaused: false,
-                CompanionMode.Drive,
-                "Ollama · qwen2.5vl:7b"))),
-            ("running", () => viewModel.ApplyStatus(new AgentRuntimeStatus(
-                AgentState.Executing,
-                "Formular ausfüllen und speichern",
-                3,
-                IsRunning: true,
-                IsPaused: false,
-                CompanionMode.Drive,
-                "Ollama · qwen2.5vl:7b"))),
-            ("confirm", () => viewModel.ApplyStatus(new AgentRuntimeStatus(
-                AgentState.AwaitingConfirmation,
-                "Kritische Aktion: Datei löschen",
-                4,
-                IsRunning: true,
-                IsPaused: false,
-                CompanionMode.Drive,
-                "Ollama · qwen2.5vl:7b",
-                "Datei endgültig löschen?"))),
+            ("idle", () =>
+            {
+                viewModel.HideConfirmation();
+                viewModel.IsListening = false;
+                viewModel.ApplyStatus(new AgentRuntimeStatus(
+                    AgentState.Idle,
+                    "Bereit",
+                    0,
+                    IsRunning: false,
+                    IsPaused: false,
+                    CompanionMode.Drive,
+                    "Ollama · qwen2.5vl:7b"));
+            }),
+            ("listening", () =>
+            {
+                viewModel.HideConfirmation();
+                viewModel.ApplyStatus(new AgentRuntimeStatus(
+                    AgentState.Executing,
+                    "Formular ausfüllen und speichern",
+                    3,
+                    IsRunning: true,
+                    IsPaused: false,
+                    CompanionMode.Drive,
+                    "Ollama · qwen2.5vl:7b"));
+                viewModel.IsListening = true;
+                viewModel.WaveformLevels =
+                [
+                    0.15f, 0.42f, 0.78f, 0.31f, 0.62f, 0.94f, 0.48f, 0.72f, 0.25f,
+                    0.55f, 0.88f, 0.37f, 0.68f, 0.22f, 0.51f, 0.33f, 0.19f, 0.11f,
+                ];
+            }),
+            ("confirm", () =>
+            {
+                viewModel.IsListening = false;
+                viewModel.WaveformLevels = new float[PillViewModel.WaveformBarCount];
+                viewModel.ApplyStatus(new AgentRuntimeStatus(
+                    AgentState.AwaitingConfirmation,
+                    "Kritische Aktion wartet auf Freigabe",
+                    4,
+                    IsRunning: true,
+                    IsPaused: false,
+                    CompanionMode.Drive,
+                    "Ollama · qwen2.5vl:7b"));
+                viewModel.ShowConfirmation(
+                    new ConfirmationRequest(
+                        "Datei endgültig löschen?",
+                        "Kritische Aktion: Datei löschen",
+                        @"C:\Users\silas\Documents\bericht.pdf · InvokeElement",
+                        ActionRisk.High,
+                        "bericht.pdf"),
+                    14);
+            }),
         };
         var backgrounds = new (string Suffix, Brush Brush)[]
         {

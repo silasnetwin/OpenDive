@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card — OpenDive Liquid Glass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body p-gutter-xl max-w-5xl mx-auto">
+
+  <header class="mb-12">
+    <h1 class="font-headline text-headline-lg text-on-surface mb-2">Card</h1>
+    <p class="font-body text-body-md text-on-surface-variant">
+      Obsidian Liquid Glass containers with specular top-edge rim lighting and crisp 1px borders.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">elevated</h2>
+    <p class="font-body text-body-sm text-on-surface-variant mb-6">
+      Default translucent glass card for settings sections and provider modules.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: card-elevated -->
+      <article
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="elevated"
+        class="w-full max-w-md p-gutter-xl rounded-lg bg-surface-glass/80 backdrop-blur-2xl border border-outline-variant shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14),0_20px_40px_-12px_rgba(0,0,0,0.65)] flex flex-col gap-gutter-md"
+      >
+        <!-- SLOT: header -->
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div>
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Local Inference Engine</h3>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Ollama Vision Runtime</p>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Local-First</span>
+        </header>
+        <!-- SLOT: body -->
+        <div>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            Runs vision-language reasoning locally with zero cloud telemetry.
+          </p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">action</h2>
+    <p class="font-body text-body-sm text-on-surface-variant mb-6">
+      Card with explicit action footer, used for Safety Confirmation Gates and API provider cards.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: card-action -->
+      <article
+        data-component-id="card-action"
+        data-component-type="card"
+        data-component-variant="action"
+        class="w-full max-w-md p-gutter-xl rounded-xl bg-surface-glass/90 backdrop-blur-2xl border border-tertiary/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16),0_24px_48px_-12px_rgba(0,0,0,0.75)] flex flex-col gap-gutter-lg"
+      >
+        <!-- SLOT: header -->
+        <header class="flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-tertiary text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">warning</span>
+          <div>
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Safety Confirmation Gate</h3>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">External action requires approval</p>
+          </div>
+        </header>
+        <!-- SLOT: body -->
+        <div>
+          <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Send email to finance-team@acme.corp with Q4 summary attachment?</p>
+        </div>
+        <!-- SLOT: actions -->
+        <footer class="flex items-center justify-end gap-gutter-sm">
+          <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">Deny (Default)</span>
+          </button>
+          <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span data-design-text-token="label-lg">Approve</span>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">interactive</h2>
+    <p class="font-body text-body-sm text-on-surface-variant mb-6">
+      Selectable glass card for mode presets or speed profiles.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: card-interactive -->
+      <a
+        href="#select-speed"
+        data-component-id="card-interactive"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="w-64 p-gutter-lg rounded-lg bg-surface-container/80 backdrop-blur-xl border border-outline-variant hover:border-primary/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)] flex flex-col gap-gutter-xs transition-colors duration-state-change"
+      >
+        <!-- SLOT: header -->
+        <header>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Balanced Speed</h3>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Recommended</p>
+        </header>
+        <!-- SLOT: body -->
+        <div>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">180ms verification pause before clicks.</p>
+        </div>
+      </a>
+
+      <!-- COMPONENT: card-interactive-2 -->
+      <div
+        role="button"
+        tabindex="0"
+        data-component-id="card-interactive-2"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="w-64 p-gutter-lg rounded-lg bg-surface-container/80 backdrop-blur-xl border border-primary/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16),0_0_20px_rgba(34,211,238,0.15)] flex flex-col gap-gutter-xs transition-colors duration-state-change"
+      >
+        <!-- SLOT: header -->
+        <header>
+          <h3 class="font-title text-title-md text-primary" data-design-text-token="title-md">Fast Execution</h3>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Active</p>
+        </header>
+        <!-- SLOT: body -->
+        <div>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Minimal delay for trusted workflows.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

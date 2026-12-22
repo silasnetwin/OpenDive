@@ -87,6 +87,13 @@ public partial class PillWindow : Window
     {
         if (e.Key == Key.Escape)
         {
+            // The confirmation gate must stay visible until it is decided or times out.
+            if (_viewModel.IsAwaitingConfirmation)
+            {
+                e.Handled = true;
+                return;
+            }
+
             Hide();
             e.Handled = true;
         }

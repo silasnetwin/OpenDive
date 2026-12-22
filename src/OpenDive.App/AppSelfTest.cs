@@ -96,7 +96,8 @@ internal static class AppSelfTest
                     settings,
                     services.GetRequiredService<ISettingsStore>(),
                     services.GetRequiredService<ISecretStore>(),
-                    services.GetRequiredService<ProviderFactory>());
+                    services.GetRequiredService<ProviderFactory>(),
+                    services.GetRequiredService<OpenDive.Core.Voice.ISpeechSynthesizer>());
                 settingsWindow.Close();
                 return Task.CompletedTask;
             }),

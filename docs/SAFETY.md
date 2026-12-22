@@ -96,6 +96,16 @@ Bildschirminhalt kann versuchen, den Agenten umzudireken. OpenDive behandelt ihn
 
 Die Verifikation ist eine Zustandsprüfung, kein Beweis für Semantik: Ein Modell kann eine falsche Endbedingung wählen. Kritische Aktionen bleiben deshalb zusätzlich durch Confirmation Gates geschützt.
 
+## Voice in Phase 6
+
+- Mikrofon-Capture läuft nur, solange die Spracheingabe aktiviert ist; Audio wird nicht persistiert.
+- Der erste bestätigte Sprachbeginn pausiert eine laufende Agent-Session sofort und stoppt TTS (Barge-in). Die Reaktionszeit ist auf `< 200 ms` getestet.
+- Transkripte, die der eigenen Sprachausgabe entsprechen, werden durch den Echo-Guard verworfen; die Pause wird dann automatisch aufgehoben.
+- Barge-in-Anweisungen durchlaufen danach denselben Agent-Loop mit Ziel-Revalidierung, Safety-Policy und Confirmation Gates wie Texteingaben.
+- Der Not-Aus (doppeltes Esc, Stopp-Button) bleibt unabhängig von Voice, VAD und Transkription.
+- Fehlende Modelle oder ein fehlendes Mikrofon deaktivieren Voice sichtbar, nicht die gesamte App.
+- Die lokale TTS-Ausgabe wird bei Barge-in oder Stopp sofort abgebrochen.
+
 ## Grenzen
 
 OpenDive ist kein Sandbox-Ersatz. Es läuft mit den Rechten des angemeldeten Nutzers. Schütze dein Konto, bestätige kritische Aktionen bewusst und teste neue Modelle zuerst mit harmlosen Aufgaben.

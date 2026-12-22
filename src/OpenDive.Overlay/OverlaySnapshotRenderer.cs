@@ -42,8 +42,8 @@ public sealed class OverlaySnapshotRenderer
         using (var context = visual.RenderOpen())
         {
             var background = new LinearGradientBrush(
-                Color.FromRgb(11, 17, 32),
-                Color.FromRgb(17, 24, 39),
+                Color.FromRgb(11, 11, 14),
+                Color.FromRgb(20, 20, 24),
                 135);
             background.Freeze();
             context.DrawRectangle(background, null, new Rect(0, 0, frame.WidthDip, frame.HeightDip));

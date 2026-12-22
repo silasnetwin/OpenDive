@@ -4,14 +4,14 @@ Lokaler, quelloffener Computer-Use-Agent für Windows 11 – als funktionaler, e
 
 OpenDive kombiniert Bildschirmwahrnehmung, Windows UI Automation, präzise Eingaben, ein transparentes Overlay und eine Safety-Schicht, die auch bei Modellfehlern nicht umgangen werden kann. Standardmäßig läuft alles lokal; Cloud-Modelle sind optional und müssen bewusst konfiguriert werden.
 
-> **Status: Phase 5 – Agent.** Tray-App, Pill, Hotkey, Perception, Automation/Safety, das Multi-Monitor-Overlay sowie der Vision-Agent-Loop mit Ollama- und Cloud-Providern, DPAPI-Secrets und Zero-LLM-Fast-Path sind umgesetzt. Voice folgt in Phase 6.
+> **Status: Phase 6 – Voice.** Tray-App, Pill, Perception, Automation/Safety, Overlay, der Vision-Agent-Loop mit Providern und DPAPI-Secrets sowie die lokale Voice-Pipeline (WASAPI, VAD, Whisper/Sherpa, Barge-in, SAPI-TTS) sind umgesetzt. Phase 7 bringt die vollständige Settings-UI und den Release.
 
 ## Anforderungen
 
 - Windows 11 (x64)
 - .NET 10 SDK
 - Optional: Ollama oder ein OpenAI-kompatibler lokaler Endpoint (LM Studio, llama.cpp); Cloud-Keys für OpenAI, Anthropic, Gemini oder OpenRouter sind optional
-- Optional später: Whisper-Modelle für Voice
+- Optional: lokale Voice-Modelle (Whisper ggml, Silero-VAD ONNX, Parakeet TDT) im Models-Ordner – siehe [docs/VOICE.md](docs/VOICE.md)
 
 ## Bauen und starten
 
@@ -23,9 +23,9 @@ dotnet run --project src/OpenDive.App -c Release
 
 Die App startet im System-Tray. `Ctrl+Alt+D` zeigt oder versteckt die Floating Pill, `Esc` blendet sie aus. Über das Tray-Menü erreichst du Einstellungen und Beenden.
 
-Die Pill bündelt Zieleingabe, Companion Modes (`Drive`, `Dry Run`, `Background`, `Guide`), Agenten-Status und Bestätigungs-Gates. Enter startet eine Aufgabe; während einer Session sendet Enter den Text als Barge-in. `Pause`/`Fortsetzen` und `Stopp` liegen direkt in der Pill, doppeltes `Esc` bleibt der globale Not-Aus.
+Die Pill bündelt Zieleingabe, Companion Modes (`Drive`, `Dry Run`, `Background`, `Guide`), Agenten-Status, die 18-Balken-Wellenform und Bestätigungs-Gates. Enter startet eine Aufgabe; während einer Session sendet Enter den Text als Barge-in. `Pause`/`Fortsetzen` und `Stopp` liegen direkt in der Pill, doppeltes `Esc` bleibt der globale Not-Aus. Das Mikrofon-Symbol startet die lokale Spracheingabe; erkannte Sprache pausiert einen laufenden Agenten sofort (Barge-in).
 
-Provider, Modelle und API-Keys werden in den Einstellungen gepflegt. Keys landen ausschließlich DPAPI-geschützt in `%LOCALAPPDATA%\OpenDive\secrets.dat`; Cloud-Screenshots sind standardmäßig aus.
+Provider, Modelle, API-Keys und Voice-Optionen werden in den Einstellungen gepflegt. Keys landen ausschließlich DPAPI-geschützt in `%LOCALAPPDATA%\OpenDive\secrets.dat`; Cloud-Screenshots sind standardmäßig aus. Voice-Modelle kommen in `%LOCALAPPDATA%\OpenDive\models` und werden nicht mitgeliefert.
 
 Ein Start ohne Oberfläche für die interne Verdrahtungsprüfung:
 
@@ -107,7 +107,7 @@ scripts/                Build, Test, Icon-Erzeugung
 | 3 | Input-Engine, Safety-Gates, `Esc Esc`-Kill-Switch – **umgesetzt** |
 | 4 | Transparentes Multi-Monitor-Annotations-Overlay – **umgesetzt** |
 | 5 | LLM-Vision-Agent-Loop, Ollama und Cloud-Provider, DPAPI – **umgesetzt** |
-| 6 | Lokale Voice-Steuerung, VAD, Whisper, Live-Interrupts |
+| 6 | Lokale Voice-Steuerung, VAD, Whisper, Live-Interrupts – **umgesetzt** |
 | 7 | Settings-UI, Custom Instructions, Tests, CI/CD, Installer |
 
 Die erweiterte 1.x-Spezifikation mit Companion Modes, Action-Sequenzen, Verifikation und Provider-Ideen steht in [docs/FEATURE-SPEC-AND-ROADMAP.md](docs/FEATURE-SPEC-AND-ROADMAP.md).

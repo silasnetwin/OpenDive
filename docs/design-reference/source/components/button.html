@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Button — OpenDive Liquid Glass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body p-gutter-xl max-w-5xl mx-auto">
+
+  <header class="mb-12">
+    <h1 class="font-headline text-headline-lg text-on-surface mb-2">Button</h1>
+    <p class="font-body text-body-md text-on-surface-variant">
+      Interactive Liquid Glass action triggers for OpenDive HUDs, confirmation gates, and settings controls.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">primary</h2>
+    <p class="font-body text-body-sm text-on-surface-variant mb-6">
+      Use for high-emphasis confirmations such as Approve or Save Settings.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: button-primary -->
+      <button
+        data-component-id="button-primary"
+        data-component-type="button"
+        data-component-variant="primary"
+        type="button"
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-primary-container text-on-primary-container font-label text-label-lg shadow-[0_0_20px_rgba(34,211,238,0.28)] hover:bg-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <span data-design-text-token="label-lg">Approve</span>
+      </button>
+
+      <!-- COMPONENT: button-secondary -->
+      <button
+        data-component-id="button-secondary"
+        data-component-type="button"
+        data-component-variant="secondary"
+        type="button"
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-surface-container-high/80 backdrop-blur-xl text-on-surface border border-outline-variant shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)] font-label text-label-lg hover:bg-surface-container-highest transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <span data-design-text-token="label-lg">Test Connection</span>
+      </button>
+
+      <!-- COMPONENT: button-destructive -->
+      <button
+        data-component-id="button-destructive"
+        data-component-type="button"
+        data-component-variant="destructive"
+        type="button"
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-error text-on-error font-label text-label-lg shadow-[0_0_16px_rgba(255,107,107,0.25)] hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
+      >
+        <span data-design-text-token="label-lg">Deny (Default)</span>
+      </button>
+
+      <!-- COMPONENT: button-primary-disabled -->
+      <button
+        data-component-id="button-primary-disabled"
+        data-component-type="button"
+        data-component-variant="primary"
+        type="button"
+        disabled
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-surface-container text-on-surface-variant opacity-50 cursor-not-allowed font-label text-label-lg border border-outline-variant"
+      >
+        <span data-design-text-token="label-lg">Disabled</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">icon</h2>
+    <p class="font-body text-body-sm text-on-surface-variant mb-6">
+      Compact circular icon controls for the Floating Studio Pill (mic toggle, emergency stop, close).
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: button-icon -->
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Toggle microphone"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-high/80 text-on-surface border border-outline-variant shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)] hover:border-primary/50 hover:text-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mic</span>
+      </button>
+
+      <!-- COMPONENT: button-icon-stop -->
+      <button
+        data-component-id="button-icon-stop"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Emergency stop"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-error text-on-error shadow-[0_0_16px_rgba(255,107,107,0.35)] hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
+      >
+        <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">stop</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">with-icon</h2>
+    <p class="font-body text-body-sm text-on-surface-variant mb-6">
+      Action buttons with leading Material Symbols for tray menu items and modal actions.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: button-with-icon -->
+      <button
+        data-component-id="button-with-icon"
+        data-component-type="button"
+        data-component-variant="with-icon"
+        type="button"
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-surface-container-high/80 text-on-surface border border-outline-variant shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)] font-label text-label-lg hover:bg-surface-container-highest transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-lg">Open Settings</span>
+      </button>
+    </div>
+  </section>
+
+</body>
+</html>

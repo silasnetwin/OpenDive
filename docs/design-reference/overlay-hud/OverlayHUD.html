@@ -1,0 +1,302 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Full-Screen Transparent Overlay HUD — OpenDive</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5c4e2904a50656ec===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0B0E',
+        'on-background': '#F1F5F9',
+        'surface': '#0F1014',
+        'on-surface': '#F1F5F9',
+        'surface-glass': '#141418',
+        'surface-container-low': '#121216',
+        'surface-container': '#18181E',
+        'surface-container-high': '#1F2028',
+        'surface-container-highest': '#282933',
+        'on-surface-variant': '#A1A7B8',
+        'primary': '#8AEBFF',
+        'on-primary': '#00363E',
+        'primary-container': '#22D3EE',
+        'on-primary-container': '#00363E',
+        'secondary': '#A5B4FC',
+        'on-secondary': '#1E1B4B',
+        'secondary-container': '#312E81',
+        'on-secondary-container': '#E0E7FF',
+        'tertiary': '#FFB957',
+        'on-tertiary': '#462B00',
+        'tertiary-container': '#462B00',
+        'on-tertiary-container': '#FFDDB5',
+        'error': '#FF6B6B',
+        'on-error': '#450A0A',
+        'error-container': '#7F1D1D',
+        'on-error-container': '#FECACA',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'outline': '#64748B',
+        'outline-variant': '#2C2E3A',
+        'rim-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Albert Sans"', 'sans-serif'],
+        'headline': ['"Albert Sans"', 'sans-serif'],
+        'title': ['"Albert Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .liquid-glass {
+      background: rgba(20, 20, 24, 0.84);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 20px 40px -12px rgba(0, 0, 0, 0.8);
+    }
+    .target-box-cyan {
+      border: 2px solid #22D3EE;
+      background: rgba(34, 211, 238, 0.08);
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.35), inset 0 0 12px rgba(34, 211, 238, 0.12);
+    }
+    .target-box-indigo {
+      border: 2px solid #A5B4FC;
+      background: rgba(165, 180, 252, 0.08);
+      box-shadow: 0 0 24px rgba(165, 180, 252, 0.32), inset 0 0 12px rgba(165, 180, 252, 0.12);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <main class="min-h-screen relative p-gutter-xl flex flex-col justify-between overflow-hidden">
+
+    <!-- Top-Right Floating Status Chip (OpenDive Overlay HUD) -->
+    <div class="fixed top-6 right-6 z-40 rounded-full liquid-glass px-gutter-lg py-gutter-sm flex items-center gap-gutter-md">
+      <span class="w-2.5 h-2.5 rounded-full bg-primary-container shadow-[0_0_10px_rgba(34,211,238,0.85)]"></span>
+      <span class="font-label text-label-sm text-on-surface">OpenDive Active</span>
+      <span class="text-on-surface-variant" aria-hidden="true">•</span>
+      <span class="font-label text-label-sm text-secondary">Local (Ollama)</span>
+      <span class="text-on-surface-variant" aria-hidden="true">•</span>
+      <div class="flex items-center gap-gutter-xs">
+        <kbd class="px-1.5 py-0.5 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface">Esc</kbd>
+        <kbd class="px-1.5 py-0.5 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface">Esc</kbd>
+        <span class="font-label text-label-sm text-on-surface-variant">to Stop</span>
+      </div>
+    </div>
+
+    <!-- Top-Left Mode Indicator -->
+    <div class="z-30 flex items-center gap-gutter-sm self-start px-gutter-md py-1.5 rounded-full liquid-glass">
+      <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">visibility</span>
+      <span class="font-label text-label-sm text-on-surface">DryRun / Guide Overlay HUD</span>
+      <span class="px-gutter-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-mono text-mono-sm">3 planned steps</span>
+    </div>
+
+    <!-- Simulated Underlying Windows 11 Application Window -->
+    <section aria-label="Underlying desktop application with OpenDive overlay annotations" class="relative w-full max-w-5xl mx-auto my-gutter-xl rounded-2xl bg-surface-container-low border border-outline-variant shadow-[0_32px_64px_-16px_rgba(0,0,0,0.85)] overflow-hidden">
+
+      <!-- App Title Bar -->
+      <header class="h-11 bg-surface-container px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">mail</span>
+          <span class="font-label text-label-lg text-on-surface">Contoso Mail — New Message</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm text-on-surface-variant">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">minimize</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">crop_square</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </div>
+      </header>
+
+      <!-- App Body Grid -->
+      <div class="grid grid-cols-12 min-h-[600px] relative">
+        <!-- App Left Nav -->
+        <aside class="col-span-3 bg-surface/80 border-r border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="px-gutter-md py-gutter-sm rounded-lg bg-surface-container-high text-on-surface font-label text-label-lg flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">edit_square</span>
+            <span>Compose</span>
+          </div>
+          <div class="px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant font-body text-body-md flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inbox</span>
+            <span>Inbox (12)</span>
+          </div>
+          <div class="px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant font-body text-body-md flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+            <span>Sent</span>
+          </div>
+          <div class="px-gutter-md py-gutter-sm rounded-lg text-on-surface-variant font-body text-body-md flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">drafts</span>
+            <span>Drafts</span>
+          </div>
+        </aside>
+
+        <!-- App Main Compose Pane -->
+        <div class="col-span-9 p-gutter-xl flex flex-col gap-gutter-lg relative">
+
+          <!-- Recipient Row (Target 2) -->
+          <div class="relative flex items-center gap-gutter-md pb-gutter-md border-b border-outline-variant">
+            <span class="font-label text-label-sm text-on-surface-variant w-16">To</span>
+            <div class="relative inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-lg bg-surface-container border border-outline-variant">
+              <span class="font-mono text-mono-sm text-on-surface">finance-team@acme.corp</span>
+              <!-- Bounding Box 2 -->
+              <div class="absolute -inset-1.5 rounded-xl target-box-indigo pointer-events-none">
+                <span class="absolute -top-3.5 -left-3 w-6 h-6 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm font-bold flex items-center justify-center shadow-[0_0_12px_rgba(165,180,252,0.7)]">2</span>
+              </div>
+            </div>
+            <!-- Step 2 Floating Callout -->
+            <div class="ml-gutter-lg px-gutter-md py-1.5 rounded-xl liquid-glass flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">verified</span>
+              <span class="font-label text-label-sm text-on-surface">Verify recipient address</span>
+            </div>
+          </div>
+
+          <!-- Subject Row -->
+          <div class="flex items-center gap-gutter-md pb-gutter-md border-b border-outline-variant">
+            <span class="font-label text-label-sm text-on-surface-variant w-16">Subject</span>
+            <span class="font-body text-body-md text-on-surface">Q4 Financial Forecast &amp; Variance Summary</span>
+          </div>
+
+          <!-- Message Body -->
+          <div class="flex-1 flex flex-col gap-gutter-md py-gutter-sm">
+            <p class="font-body text-body-md text-on-surface-variant max-w-prose leading-relaxed">
+              Hi Finance Team, please find attached the finalized Q4 forecast workbook for tomorrow&#39;s leadership review. Let me know if any regional adjustments are needed before 4:00 PM.
+            </p>
+
+            <!-- Attachment Toolbar (Target 1) -->
+            <div class="mt-gutter-md flex items-center gap-gutter-lg">
+              <div class="relative inline-flex">
+                <button type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-lg bg-surface-container-high border border-outline-variant font-label text-label-lg text-on-surface">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">attach_file</span>
+                  <span>Attach Q4_Forecast.xlsx</span>
+                </button>
+                <!-- Bounding Box 1 -->
+                <div class="absolute -inset-1.5 rounded-xl target-box-cyan pointer-events-none">
+                  <span class="absolute -top-7 -left-4 w-6 h-6 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm font-bold flex items-center justify-center shadow-[0_0_12px_rgba(34,211,238,0.8)]">1</span>
+                </div>
+              </div>
+
+              <!-- Step 1 Floating Callout -->
+              <div class="px-gutter-md py-1.5 rounded-xl liquid-glass flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">ads_click</span>
+                <span class="font-label text-label-sm text-on-surface">Click to attach workbook</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Send Bar (Target 3) -->
+          <div class="pt-gutter-lg border-t border-outline-variant flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm text-on-surface-variant">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">format_bold</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">format_italic</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">link</span>
+            </div>
+
+            <div class="flex items-center gap-gutter-lg">
+              <!-- Step 3 Floating Callout -->
+              <div class="px-gutter-md py-1.5 rounded-xl liquid-glass flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[16px] text-tertiary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+                <span class="font-label text-label-sm text-on-surface">Paused at Safety Gate</span>
+              </div>
+
+              <div class="relative inline-flex">
+                <button type="button" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded-lg bg-primary-container text-on-primary-container font-label text-label-lg">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+                  <span>Send Email</span>
+                </button>
+                <!-- Bounding Box 3 -->
+                <div class="absolute -inset-1.5 rounded-xl target-box-cyan pointer-events-none">
+                  <span class="absolute -top-3.5 -left-3 w-6 h-6 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm font-bold flex items-center justify-center shadow-[0_0_12px_rgba(34,211,238,0.8)]">3</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Curved Directional SVG Arrows connecting 1 -> 2 -> 3 -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none z-20" viewBox="0 0 820 560" fill="none" aria-hidden="true">
+            <defs>
+              <marker id="arrow-cyan" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#22D3EE"></path>
+              </marker>
+              <marker id="arrow-indigo" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#A5B4FC"></path>
+              </marker>
+            </defs>
+            <!-- Arrow 1 -> 2 -->
+            <path d="M 115 270 C 60 190, 90 95, 130 62" stroke="#22D3EE" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-cyan)"></path>
+            <!-- Arrow 2 -> 3 -->
+            <path d="M 320 52 C 560 52, 710 220, 715 478" stroke="#A5B4FC" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-indigo)"></path>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Center Mini-HUD Reminder -->
+    <div class="self-center px-gutter-lg py-gutter-sm rounded-full liquid-glass flex items-center gap-gutter-md">
+      <span class="w-2 h-2 rounded-full bg-secondary"></span>
+      <span class="font-body text-body-sm text-on-surface-variant">DryRun Preview Active — No real clicks dispatched until approved</span>
+    </div>
+
+  </main>
+
+
+</body></html>

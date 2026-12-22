@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Tray Popup Menu — OpenDive</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5c4e2904a50656ec===../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0B0E',
+        'on-background': '#F1F5F9',
+        'surface': '#0F1014',
+        'on-surface': '#F1F5F9',
+        'surface-glass': '#141418',
+        'surface-container-low': '#121216',
+        'surface-container': '#18181E',
+        'surface-container-high': '#1F2028',
+        'surface-container-highest': '#282933',
+        'on-surface-variant': '#A1A7B8',
+        'primary': '#8AEBFF',
+        'on-primary': '#00363E',
+        'primary-container': '#22D3EE',
+        'on-primary-container': '#00363E',
+        'secondary': '#A5B4FC',
+        'on-secondary': '#1E1B4B',
+        'secondary-container': '#312E81',
+        'on-secondary-container': '#E0E7FF',
+        'tertiary': '#FFB957',
+        'on-tertiary': '#462B00',
+        'tertiary-container': '#462B00',
+        'on-tertiary-container': '#FFDDB5',
+        'error': '#FF6B6B',
+        'on-error': '#450A0A',
+        'error-container': '#7F1D1D',
+        'on-error-container': '#FECACA',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'outline': '#64748B',
+        'outline-variant': '#2C2E3A',
+        'rim-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Albert Sans"', 'sans-serif'],
+        'headline': ['"Albert Sans"', 'sans-serif'],
+        'title': ['"Albert Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .liquid-glass-flyout {
+      background: rgba(20, 20, 24, 0.90);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 24px 48px -12px rgba(0, 0, 0, 0.85);
+    }
+    .mini-orb {
+      background: radial-gradient(circle at 35% 30%, #E0F2FE 0%, #22D3EE 45%, #6366F1 100%);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased p-gutter-lg">
+
+  <!-- Compact Rounded Glass Tray Flyout Menu -->
+  <div class="w-full max-w-[320px] rounded-2xl liquid-glass-flyout p-gutter-lg flex flex-col gap-gutter-md">
+
+    <!-- Quick Status Header -->
+    <header class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-8 h-8 rounded-full mini-orb shrink-0"></div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-on-surface">OpenDive</span>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-2 h-2 rounded-full bg-success"></span>
+            <span class="font-body text-body-sm text-on-surface-variant">Ready • Local Mode</span>
+          </div>
+        </div>
+      </div>
+      <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-secondary">7b</span>
+    </header>
+
+    <!-- Active Companion Mode Selector -->
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="font-label text-label-sm text-on-surface-variant">Companion Mode</span>
+      <div role="radiogroup" aria-label="Active Companion Mode" class="grid grid-cols-2 gap-gutter-xs">
+        <button type="button" role="radio" aria-checked="true" class="tray-mode flex items-center justify-between px-gutter-md py-2 rounded-lg bg-primary-container text-on-primary-container font-label text-label-sm shadow-[0_0_12px_rgba(34,211,238,0.25)]">
+          <span>Drive</span>
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
+        </button>
+        <button type="button" role="radio" aria-checked="false" class="tray-mode flex items-center justify-between px-gutter-md py-2 rounded-lg bg-surface-container/80 border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-sm">
+          <span>DryRun</span>
+        </button>
+        <button type="button" role="radio" aria-checked="false" class="tray-mode flex items-center justify-between px-gutter-md py-2 rounded-lg bg-surface-container/80 border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-sm">
+          <span>Background</span>
+        </button>
+        <button type="button" role="radio" aria-checked="false" class="tray-mode flex items-center justify-between px-gutter-md py-2 rounded-lg bg-surface-container/80 border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-sm">
+          <span>Guide</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Flyout Menu Actions -->
+    <nav aria-label="System Tray Actions" class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+      <button type="button" class="w-full flex items-center justify-between px-gutter-md py-2 rounded-lg hover:bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change">
+        <span class="flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">dock_to_bottom</span>
+          <span>Open Pill</span>
+        </span>
+        <kbd class="font-mono text-mono-sm text-on-surface-variant">Ctrl+Alt+D</kbd>
+      </button>
+
+      <button type="button" class="w-full flex items-center gap-gutter-md px-gutter-md py-2 rounded-lg hover:bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">settings</span>
+        <span>Settings</span>
+      </button>
+
+      <div class="my-gutter-xs border-t border-outline-variant"></div>
+
+      <button type="button" class="w-full flex items-center gap-gutter-md px-gutter-md py-2 rounded-lg hover:bg-error-container/50 text-error font-label text-label-lg transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">power_settings_new</span>
+        <span>Quit</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    document.querySelectorAll('.tray-mode').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tray-mode').forEach(b => {
+          b.setAttribute('aria-checked', 'false');
+          b.className = 'tray-mode flex items-center justify-between px-gutter-md py-2 rounded-lg bg-surface-container/80 border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-sm';
+          const icon = b.querySelector('.material-symbols-outlined');
+          if (icon) icon.remove();
+        });
+        btn.setAttribute('aria-checked', 'true');
+        btn.className = 'tray-mode flex items-center justify-between px-gutter-md py-2 rounded-lg bg-primary-container text-on-primary-container font-label text-label-sm shadow-[0_0_12px_rgba(34,211,238,0.25)]';
+        const check = document.createElement('span');
+        check.className = 'material-symbols-outlined text-[15px]';
+        check.setAttribute('aria-hidden', 'true');
+        check.textContent = 'check_circle';
+        btn.appendChild(check);
+      });
+    });
+  </script>
+
+
+</body></html>

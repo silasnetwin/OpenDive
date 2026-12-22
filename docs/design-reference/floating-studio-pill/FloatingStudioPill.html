@@ -1,0 +1,362 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Floating Studio Pill (Main HUD) — OpenDive</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5c4e2904a50656ec===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0B0E',
+        'on-background': '#F1F5F9',
+        'surface': '#0F1014',
+        'on-surface': '#F1F5F9',
+        'surface-glass': '#141418',
+        'surface-container-low': '#121216',
+        'surface-container': '#18181E',
+        'surface-container-high': '#1F2028',
+        'surface-container-highest': '#282933',
+        'on-surface-variant': '#A1A7B8',
+        'primary': '#8AEBFF',
+        'on-primary': '#00363E',
+        'primary-container': '#22D3EE',
+        'on-primary-container': '#00363E',
+        'secondary': '#A5B4FC',
+        'on-secondary': '#1E1B4B',
+        'secondary-container': '#312E81',
+        'on-secondary-container': '#E0E7FF',
+        'tertiary': '#FFB957',
+        'on-tertiary': '#462B00',
+        'tertiary-container': '#462B00',
+        'on-tertiary-container': '#FFDDB5',
+        'error': '#FF6B6B',
+        'on-error': '#450A0A',
+        'error-container': '#7F1D1D',
+        'on-error-container': '#FECACA',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'outline': '#64748B',
+        'outline-variant': '#2C2E3A',
+        'rim-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Albert Sans"', 'sans-serif'],
+        'headline': ['"Albert Sans"', 'sans-serif'],
+        'title': ['"Albert Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .liquid-glass-pill {
+      background: rgba(20, 20, 24, 0.84);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 24px 48px -12px rgba(0, 0, 0, 0.82), 0 0 32px -8px rgba(34, 211, 238, 0.14);
+    }
+    .liquid-glass-card {
+      background: rgba(20, 20, 24, 0.88);
+      backdrop-filter: blur(32px) saturate(170%);
+      -webkit-backdrop-filter: blur(32px) saturate(170%);
+      border: 1px solid rgba(255, 185, 87, 0.32);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.16), 0 28px 56px -14px rgba(0, 0, 0, 0.88), 0 0 28px -6px rgba(255, 185, 87, 0.16);
+    }
+    .desktop-ambient {
+      background-image:
+        radial-gradient(circle at 22% 20%, rgba(99, 102, 241, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 78% 75%, rgba(34, 211, 238, 0.10) 0%, transparent 45%);
+    }
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 16px rgba(34, 211, 238, 0.55), inset 0 0 8px rgba(255,255,255,0.65); }
+      50% { transform: scale(1.06); box-shadow: 0 0 24px rgba(129, 140, 248, 0.75), inset 0 0 12px rgba(255,255,255,0.85); }
+    }
+    .brand-orb {
+      background: radial-gradient(circle at 35% 30%, #E0F2FE 0%, #22D3EE 45%, #6366F1 100%);
+      animation: orbBreathe 3.2s ease-in-out infinite;
+    }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.65; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .wave-bar {
+      width: 2.5px;
+      transform-origin: center;
+      animation: wavePulse 1.3s ease-in-out infinite;
+    }
+    .wave-bar-idle {
+      width: 2px;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <main class="min-h-screen desktop-ambient flex flex-col justify-between p-gutter-xl relative overflow-hidden">
+
+    <!-- Subtle Windows 11 Desktop Context Header -->
+    <header class="flex items-center justify-between gap-gutter-lg max-w-6xl w-full mx-auto pt-gutter-sm">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-3 h-3 rounded-full bg-primary-container shadow-[0_0_12px_rgba(34,211,238,0.6)]"></div>
+        <span class="font-headline text-title-md text-on-surface">OpenDive Studio HUD</span>
+        <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant">Windows 11 Desktop</span>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="font-body text-body-sm text-on-surface-variant">Companion HUD States:</span>
+        <span class="px-gutter-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Expanded + Compact</span>
+      </div>
+    </header>
+
+    <!-- Upper Showcase: State 2 — Expanded Upward with Safety Confirmation Gate -->
+    <section aria-label="Expanded Safety Confirmation Gate State" class="w-full max-w-4xl mx-auto flex flex-col items-center gap-gutter-lg my-auto py-gutter-xl">
+      <div class="flex items-center gap-gutter-sm px-gutter-md py-1 rounded-full bg-surface-container/80 border border-outline-variant">
+        <span class="material-symbols-outlined text-[15px] text-tertiary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">security</span>
+        <span class="font-label text-label-sm text-on-surface-variant">State 2 — Expanded Upward (Safety Confirmation Gate)</span>
+      </div>
+
+      <!-- Expanded Glass Container -->
+      <div class="w-full max-w-[820px] flex flex-col items-center gap-gutter-md">
+        <!-- Safety Confirmation Gate Card -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full max-w-[540px] p-gutter-xl rounded-2xl liquid-glass-card flex flex-col gap-gutter-lg">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-xl bg-tertiary-container/80 border border-tertiary/40 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-tertiary text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">warning</span>
+              </div>
+              <div>
+                <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Safety Confirmation Gate</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">External action paused in Drive mode • Step 3 of 3</p>
+              </div>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container font-mono text-mono-sm">HIGH RISK</span>
+          </header>
+
+          <div class="p-gutter-lg rounded-lg bg-surface-container-low/90 border border-outline-variant flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">Pending Action</span>
+            <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+              Send email to <span class="font-mono text-mono-sm text-primary">finance-team@acme.corp</span> with attachment <span class="font-mono text-mono-sm text-secondary">Q4_Forecast.xlsx</span>?
+            </p>
+          </div>
+
+          <footer class="flex items-center justify-between gap-gutter-md">
+            <span class="font-mono text-mono-sm text-on-surface-variant">Auto-denies in 14s</span>
+            <div class="flex items-center gap-gutter-sm">
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-surface-container-high/90 text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-highest transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Deny (Default)</span>
+              </button>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-primary-container text-on-primary-container font-label text-label-lg shadow-[0_0_20px_rgba(34,211,238,0.32)] hover:bg-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Approve</span>
+              </button>
+            </div>
+          </footer>
+        </article>
+
+        <!-- Attached Pill Base (State 2) -->
+        <div class="w-full rounded-full liquid-glass-pill px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md shrink-0">
+            <div class="w-8 h-8 rounded-full brand-orb shrink-0" aria-label="OpenDive awaiting confirmation"></div>
+            <div class="flex items-center gap-gutter-xs h-6" aria-hidden="true">
+              <span class="wave-bar-idle h-2 rounded-full bg-primary/40"></span>
+              <span class="wave-bar-idle h-3 rounded-full bg-primary/50"></span>
+              <span class="wave-bar-idle h-2 rounded-full bg-secondary/50"></span>
+              <span class="wave-bar-idle h-4 rounded-full bg-primary/60"></span>
+              <span class="wave-bar-idle h-2 rounded-full bg-primary/40"></span>
+              <span class="wave-bar-idle h-3 rounded-full bg-secondary/50"></span>
+              <span class="wave-bar-idle h-2 rounded-full bg-primary/40"></span>
+              <span class="wave-bar-idle h-2 rounded-full bg-primary/40"></span>
+              <span class="wave-bar-idle h-3 rounded-full bg-secondary/50"></span>
+              <span class="wave-bar-idle h-2 rounded-full bg-primary/40"></span>
+            </div>
+          </div>
+
+          <div class="flex-1 flex items-center gap-gutter-sm px-gutter-sm">
+            <span class="font-body text-body-md text-tertiary">Awaiting approval to send email...</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <div class="inline-flex items-center gap-gutter-xs p-1 rounded-full bg-surface-container-low/90 border border-outline-variant">
+              <span class="px-gutter-md py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Drive</span>
+              <span class="px-gutter-md py-1 rounded-full text-on-surface-variant font-label text-label-sm">DryRun</span>
+              <span class="px-gutter-md py-1 rounded-full text-on-surface-variant font-label text-label-sm">Background</span>
+              <span class="px-gutter-md py-1 rounded-full text-on-surface-variant font-label text-label-sm">Guide</span>
+            </div>
+            <button type="button" aria-label="Toggle microphone" class="w-9 h-9 rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mic_off</span>
+            </button>
+            <button type="button" aria-label="Emergency stop" class="w-9 h-9 rounded-full bg-error text-on-error flex items-center justify-center shadow-[0_0_16px_rgba(255,107,107,0.4)]">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">stop</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Center: State 1 — Compact Floating Studio Pill (Main HUD) -->
+    <section aria-label="Main Floating Studio Pill HUD" class="w-full flex flex-col items-center gap-gutter-md pb-gutter-lg">
+      <div class="flex items-center gap-gutter-sm px-gutter-md py-1 rounded-full bg-surface-container/80 border border-outline-variant">
+        <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+        <span class="font-label text-label-sm text-on-surface-variant">State 1 — Default Compact Floating Studio Pill (Bottom Center HUD)</span>
+      </div>
+
+      <div class="w-full max-w-[860px] rounded-full liquid-glass-pill px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <!-- Left: Glowing Brand Orb + 18-bar Live Audio Waveform -->
+        <div class="flex items-center gap-gutter-md shrink-0 pl-1">
+          <div class="w-9 h-9 rounded-full brand-orb shrink-0 relative flex items-center justify-center" aria-label="OpenDive active status orb">
+            <span class="w-2.5 h-2.5 rounded-full bg-rim-light/90"></span>
+          </div>
+
+          <!-- 18-bar Audio Waveform Visualizer -->
+          <div class="flex items-center gap-gutter-xs h-7" aria-label="Live audio waveform visualizer">
+            <span class="h-2 rounded-full bg-primary wave-bar" style="animation-delay: 0.05s"></span>
+            <span class="h-4 rounded-full bg-primary wave-bar" style="animation-delay: 0.12s"></span>
+            <span class="h-6 rounded-full bg-secondary wave-bar" style="animation-delay: 0.20s"></span>
+            <span class="h-3 rounded-full bg-primary wave-bar" style="animation-delay: 0.28s"></span>
+            <span class="h-5 rounded-full bg-primary-container wave-bar" style="animation-delay: 0.35s"></span>
+            <span class="h-7 rounded-full bg-primary wave-bar" style="animation-delay: 0.42s"></span>
+            <span class="h-4 rounded-full bg-secondary wave-bar" style="animation-delay: 0.50s"></span>
+            <span class="h-6 rounded-full bg-primary-container wave-bar" style="animation-delay: 0.58s"></span>
+            <span class="h-3 rounded-full bg-primary wave-bar" style="animation-delay: 0.65s"></span>
+            <span class="h-5 rounded-full bg-secondary wave-bar" style="animation-delay: 0.72s"></span>
+            <span class="h-7 rounded-full bg-primary wave-bar" style="animation-delay: 0.80s"></span>
+            <span class="h-4 rounded-full bg-primary-container wave-bar" style="animation-delay: 0.88s"></span>
+            <span class="h-6 rounded-full bg-secondary wave-bar" style="animation-delay: 0.95s"></span>
+            <span class="h-3 rounded-full bg-primary wave-bar" style="animation-delay: 1.02s"></span>
+            <span class="h-5 rounded-full bg-primary wave-bar" style="animation-delay: 1.10s"></span>
+            <span class="h-4 rounded-full bg-secondary wave-bar" style="animation-delay: 1.18s"></span>
+            <span class="h-3 rounded-full bg-primary wave-bar" style="animation-delay: 1.24s"></span>
+            <span class="h-2 rounded-full bg-primary wave-bar" style="animation-delay: 1.30s"></span>
+          </div>
+        </div>
+
+        <!-- Center: Translucent Text Input + Shortcut Badge -->
+        <div class="flex-1 flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-full bg-surface-container-low/70 border border-outline-variant focus-within:border-primary/60">
+          <input type="text" placeholder="Ask OpenDive or speak..." aria-label="Ask OpenDive or speak" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+          <kbd class="shrink-0 px-gutter-sm py-0.5 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant">Ctrl+Alt+D</kbd>
+        </div>
+
+        <!-- Right: Segmented Companion Mode Switcher + Mic Toggle + Emergency Stop -->
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div role="tablist" aria-label="Companion Modes" class="inline-flex items-center gap-gutter-xs p-1 rounded-full bg-surface-container-low/90 border border-outline-variant">
+            <button role="tab" aria-selected="true" type="button" data-mode="Drive" class="mode-tab px-gutter-md py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm shadow-[0_0_12px_rgba(34,211,238,0.28)] transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Drive</span>
+            </button>
+            <button role="tab" aria-selected="false" type="button" data-mode="DryRun" class="mode-tab px-gutter-md py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">DryRun</span>
+            </button>
+            <button role="tab" aria-selected="false" type="button" data-mode="Background" class="mode-tab px-gutter-md py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Background</span>
+            </button>
+            <button role="tab" aria-selected="false" type="button" data-mode="Guide" class="mode-tab px-gutter-md py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Guide</span>
+            </button>
+          </div>
+
+          <button id="mic-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle microphone" class="w-9 h-9 rounded-full bg-surface-container-high border border-primary/40 text-primary flex items-center justify-center shadow-[0_0_14px_rgba(34,211,238,0.2)] hover:bg-surface-container-highest transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mic</span>
+          </button>
+
+          <button data-component-id="button-icon-stop" data-component-type="button" data-component-variant="icon" type="button" aria-label="Emergency stop" class="w-9 h-9 rounded-full bg-error text-on-error flex items-center justify-center shadow-[0_0_18px_rgba(255,107,107,0.45)] hover:opacity-90 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">stop</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle Windows 11 Taskbar Silhouette -->
+      <div class="w-full max-w-5xl h-10 rounded-xl bg-surface-glass/60 border border-outline-variant/60 px-gutter-lg flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm text-on-surface-variant">
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">cloud</span>
+          <span class="font-body text-body-sm">64°F Clear</span>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">grid_view</span>
+          <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">search</span>
+          <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">folder</span>
+          <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">terminal</span>
+          <span class="w-7 h-7 rounded-lg bg-primary-container/20 border border-primary/40 flex items-center justify-center">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+          </span>
+        </div>
+        <div class="flex items-center gap-gutter-md font-mono text-mono-sm text-on-surface-variant">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">wifi</span>
+          <span>11:27 AM</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach(t => {
+          t.setAttribute('aria-selected', 'false');
+          t.className = 'mode-tab px-gutter-md py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change';
+        });
+        btn.setAttribute('aria-selected', 'true');
+        btn.className = 'mode-tab px-gutter-md py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm shadow-[0_0_12px_rgba(34,211,238,0.28)] transition-colors duration-state-change';
+      });
+    });
+  </script>
+
+
+</body></html>

@@ -43,10 +43,10 @@ Einstellungen, Logs, Modelle und optionale Session-Historie liegen unter dem App
 
 ## Mikrofon
 
-Audio wird nur während einer aktiven Voice-Session erfasst. Lokale Verarbeitung ist der Default. Audio wird nicht aufbewahrt, außer der Nutzer aktiviert später ein Debug-Feature.
+Audio wird nur erfasst, solange die Spracheingabe in der Pill aktiv ist. Die Verarbeitung (VAD, Transkription) läuft lokal. Utterances werden im Arbeitsspeicher gehalten und nach der Transkription verworfen; es gibt keine Audio-Persistenz. Modelle liegen lokal im Models-Ordner. Eine optionale Sprachausgabe (SAPI) nutzt das Standard-Audiogerät.
 
-## Aktueller Stand (Phase 5)
+## Aktueller Stand (Phase 6)
 
-Settings und Logs werden lokal geschrieben. Screen Capture und UI Automation lesen den Desktop nur im Speicher. Screenshots werden ausschließlich dann auf Platte geschrieben, wenn der Diagnose-Modus bewusst aufgerufen wird (`--diagnostics observation`); diese Dateien sind als sensibel zu behandeln. Das Overlay zeigt nur Annotationen und ist klickdurchlässig; Overlay-Snapshots (`--snapshot overlay`) enthalten synthetische Demo-Szenen statt echter Desktopaufnahmen.
+Settings und Logs werden lokal geschrieben. Screen Capture und UI Automation lesen den Desktop nur im Speicher. Screenshots werden ausschließlich dann auf Platte geschrieben, wenn der Diagnose-Modus bewusst aufgerufen wird (`--diagnostics observation`); diese Dateien sind als sensibel zu behandeln. Overlay- und Pill-Snapshots (`--snapshot overlay|pill`) sind synthetische Szenen statt echter Desktopaufnahmen.
 
-API-Keys liegen DPAPI-geschützt in `secrets.dat` und sind an das Windows-Benutzerkonto gebunden. Der Agent sendet Beobachtungen nur an den konfigurierten Provider: lokal an Ollama bzw. einen lokalen OpenAI-kompatiblen Endpoint, oder – nach bewusster Einrichtung – an einen Cloud-Anbieter. Screenshots an Cloud-Provider sind standardmäßig deaktiviert. Die Automation-Testbench (`--testbench`) führt Eingaben nur auf ausdrücklichen Klick aus und speichert weder getippte Texte noch Screenshots in Logs. Audio wird noch nicht erfasst.
+API-Keys liegen DPAPI-geschützt in `secrets.dat` und sind an das Windows-Benutzerkonto gebunden. Der Agent sendet Beobachtungen nur an den konfigurierten Provider: lokal an Ollama bzw. einen lokalen OpenAI-kompatiblen Endpoint, oder – nach bewusster Einrichtung – an einen Cloud-Anbieter. Screenshots an Cloud-Provider sind standardmäßig deaktiviert. Mikrofon-Audio wird nicht gespeichert oder hochgeladen; die Transkription läuft lokal. Die Automation-Testbench (`--testbench`) führt Eingaben nur auf ausdrücklichen Klick aus und speichert weder getippte Texte noch Screenshots in Logs.

@@ -75,6 +75,18 @@ Die Architektur ist bewusst lokal-first. Externe Provider sind austauschbare Ada
 - **Privacy-Gate:** Bei nicht-lokalen Providern werden Screenshots nur mit `AllowCloudScreenshots` gesendet und geheimnisähnliche UIA-Werte vorher redigiert.
 - **Runtime:** `AgentRuntimeService` in `OpenDive.App` startet genau eine Session, verbindet Statusereignisse mit der Pill, schaltet die Input-Hooks scharf und setzt bei Pause/Stopp die `ExecutionController`-Zustände.
 
+## Voice (Phase 6)
+
+- **Capture:** NAudio/`WasapiCapture` liest das Mikrofon im Mix-Format. `PcmDecoder` mischt auf mono, `StreamingResampler` bringt blockweise auf 16 kHz mit erhaltenem Interpolationszustand.
+- **Analyse:** `SpectrumAnalyzer` (eigene FFT) liefert 18 log-spaced Bänder für die Pill-Wellenform; `AudioLevelMeter` liefert RMS/Peak.
+- **VAD:** Silero über sherpa-onnx, wenn `silero_vad.onnx` vorhanden und die Native-Runtime verfügbar ist; sonst Energy-VAD mit adaptivem Noise-Floor.
+- **Segmentierung:** `VadSegmenter` puffert Pre-Roll, bestätigt Speech-Onset, beendet nach Hangover, begrenzt die Max-Länge und liefert komplette Utterances.
+- **Transkription:** Whisper.net (ggml) oder optional Sherpa-ONNX (Parakeet TDT). Beide laden Modelle lazy aus dem Models-Ordner und melden fehlende Dateien statt zu crashen.
+- **Routing:** `VoiceRuntimeService` (App) speist Transkripte in den `IntentBuffer`. Läuft ein Agent, geht das Transkript als Barge-in an ihn; sonst in die Pill-Eingabe.
+- **Barge-in:** Der erste Speech-Window pausiert die Ausführung sofort und stoppt TTS. `EchoGuard` verwirft anschließend Transkripte, die der eigenen Ausgabe entsprechen, und hebt die Pause wieder auf.
+- **TTS:** optional Windows SAPI (`System.Speech`), sofort abbrechbar.
+- **Pill:** 18-Balken-Wellenform, Mikrofon-Toggle und das inline Safety Confirmation Gate; die Design-Referenzen aus Stitch liegen unter `docs/design-reference/`.
+
 ## Threading
 
 - **UI-Thread (STA):** WPF-Fenster, Commands, Overlay-Erzeugung, Bestätigungsdialoge.

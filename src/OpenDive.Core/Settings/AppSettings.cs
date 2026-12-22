@@ -16,6 +16,8 @@ public sealed record AppSettings
     public PillSettings Pill { get; init; } = new();
 
     public AgentSettings Agent { get; init; } = new();
+
+    public VoiceSettings Voice { get; init; } = new();
 }
 
 public sealed record AgentSettings
@@ -61,4 +63,29 @@ public sealed record PillSettings
     public int? Top { get; init; }
 
     public bool HasSavedPosition => Left.HasValue && Top.HasValue;
+}
+
+/// <summary>
+/// Voice pipeline configuration. Model files live in the app's models directory;
+/// only names/paths are persisted here.
+/// </summary>
+public sealed record VoiceSettings
+{
+    public bool EnableVoiceInput { get; init; } = true;
+
+    public bool EnableTextToSpeech { get; init; }
+
+    /// <summary>"Whisper" or "SherpaOnnx".</summary>
+    public string TranscriptionBackend { get; init; } = "Whisper";
+
+    public string WhisperModel { get; init; } = "ggml-base.bin";
+
+    /// <summary>"auto" or an ISO language code such as "de".</summary>
+    public string WhisperLanguage { get; init; } = "auto";
+
+    public string SileroVadModel { get; init; } = "silero_vad.onnx";
+
+    public string SherpaModelDirectory { get; init; } = "parakeet-tdt-0.6b-v3";
+
+    public int Threads { get; init; } = 4;
 }

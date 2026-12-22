@@ -10,21 +10,21 @@ namespace OpenDive.Overlay;
 /// </summary>
 internal static class OverlayDrawing
 {
-    private static readonly Brush CardBackground = Frozen(new SolidColorBrush(Color.FromArgb(238, 15, 23, 42)));
-    private static readonly Brush CardBackgroundSoft = Frozen(new SolidColorBrush(Color.FromArgb(220, 15, 23, 42)));
-    private static readonly Brush TextPrimary = Frozen(new SolidColorBrush(Color.FromRgb(248, 250, 252)));
-    private static readonly Brush TextSecondary = Frozen(new SolidColorBrush(Color.FromRgb(148, 163, 184)));
+    private static readonly Brush CardBackground = Frozen(new SolidColorBrush(Color.FromArgb(240, 20, 20, 24)));
+    private static readonly Brush CardBackgroundSoft = Frozen(new SolidColorBrush(Color.FromArgb(222, 20, 20, 24)));
+    private static readonly Brush TextPrimary = Frozen(new SolidColorBrush(Color.FromRgb(241, 245, 249)));
+    private static readonly Brush TextSecondary = Frozen(new SolidColorBrush(Color.FromRgb(161, 167, 184)));
     private static readonly Brush DimBrush = Frozen(new SolidColorBrush(Colors.Black));
     private static readonly Brush TrackBrush = Frozen(new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)));
     private static readonly Brush ShadowBrush = Frozen(new SolidColorBrush(Color.FromArgb(90, 0, 0, 0)));
     private static readonly Dictionary<OverlayTone, Brush> ToneBrushes = new()
     {
         [OverlayTone.Accent] = Frozen(new SolidColorBrush(Color.FromRgb(34, 211, 238))),
-        [OverlayTone.Info] = Frozen(new SolidColorBrush(Color.FromRgb(96, 165, 250))),
+        [OverlayTone.Info] = Frozen(new SolidColorBrush(Color.FromRgb(165, 180, 252))),
         [OverlayTone.Success] = Frozen(new SolidColorBrush(Color.FromRgb(52, 211, 153))),
-        [OverlayTone.Warning] = Frozen(new SolidColorBrush(Color.FromRgb(251, 191, 36))),
-        [OverlayTone.Danger] = Frozen(new SolidColorBrush(Color.FromRgb(251, 113, 133))),
-        [OverlayTone.Muted] = Frozen(new SolidColorBrush(Color.FromRgb(148, 163, 184))),
+        [OverlayTone.Warning] = Frozen(new SolidColorBrush(Color.FromRgb(255, 185, 87))),
+        [OverlayTone.Danger] = Frozen(new SolidColorBrush(Color.FromRgb(255, 107, 107))),
+        [OverlayTone.Muted] = Frozen(new SolidColorBrush(Color.FromRgb(161, 167, 184))),
     };
 
     public static void Draw(

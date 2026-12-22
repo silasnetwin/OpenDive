@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Input Field — OpenDive Liquid Glass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body p-gutter-xl max-w-5xl mx-auto">
+
+  <header class="mb-12">
+    <h1 class="font-headline text-headline-lg text-on-surface mb-2">Input Field</h1>
+    <p class="font-body text-body-md text-on-surface-variant">
+      Translucent obsidian inputs for HUD commands, model endpoints, and encrypted API key storage.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">text</h2>
+    <p class="font-body text-body-sm text-on-surface-variant mb-6">
+      Standard single-line input for endpoints and custom instructions.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: input-field-text -->
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs w-80">
+        <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Ollama Endpoint</span>
+        <input type="text" placeholder="http://127.0.0.1:11434" aria-describedby="input-field-text-1-hint" class="w-full px-gutter-md py-gutter-sm rounded-md bg-surface-container-low/90 border border-outline-variant text-on-surface font-mono text-mono-sm placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+        <!-- SLOT: supporting-text -->
+        <span id="input-field-text-1-hint" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Local loopback daemon URL</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">with-icon</h2>
+    <p class="font-body text-body-sm text-on-surface-variant mb-6">
+      Masked API key input with encryption lock icon.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: input-field-icon -->
+      <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-80">
+        <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Encrypted API Key</span>
+        <div class="relative flex items-center">
+          <span class="absolute left-3 text-on-surface-variant material-symbols-outlined text-[16px]" aria-hidden="true">lock</span>
+          <input type="password" value="sk-proj-9481a9c28f01" autocomplete="current-password" class="w-full pl-9 pr-gutter-md py-gutter-sm rounded-md bg-surface-container-low/90 border border-outline-variant text-on-surface font-mono text-mono-sm placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+        <!-- SLOT: supporting-text -->
+        <span id="input-field-text-2-hint" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Stored in Windows DPAPI Credential Vault</span>
+      </label>
+    </div>
+  </section>
+
+</body>
+</html>

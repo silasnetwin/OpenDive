@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings &amp; Control Center — OpenDive</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5c4e2904a50656ec===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0B0E',
+        'on-background': '#F1F5F9',
+        'surface': '#0F1014',
+        'on-surface': '#F1F5F9',
+        'surface-glass': '#141418',
+        'surface-container-low': '#121216',
+        'surface-container': '#18181E',
+        'surface-container-high': '#1F2028',
+        'surface-container-highest': '#282933',
+        'on-surface-variant': '#A1A7B8',
+        'primary': '#8AEBFF',
+        'on-primary': '#00363E',
+        'primary-container': '#22D3EE',
+        'on-primary-container': '#00363E',
+        'secondary': '#A5B4FC',
+        'on-secondary': '#1E1B4B',
+        'secondary-container': '#312E81',
+        'on-secondary-container': '#E0E7FF',
+        'tertiary': '#FFB957',
+        'on-tertiary': '#462B00',
+        'tertiary-container': '#462B00',
+        'on-tertiary-container': '#FFDDB5',
+        'error': '#FF6B6B',
+        'on-error': '#450A0A',
+        'error-container': '#7F1D1D',
+        'on-error-container': '#FECACA',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'outline': '#64748B',
+        'outline-variant': '#2C2E3A',
+        'rim-light': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Albert Sans"', 'sans-serif'],
+        'headline': ['"Albert Sans"', 'sans-serif'],
+        'title': ['"Albert Sans"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .liquid-glass-window {
+      background: rgba(20, 20, 24, 0.88);
+      backdrop-filter: blur(32px) saturate(160%);
+      -webkit-backdrop-filter: blur(32px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.16), 0 32px 64px -16px rgba(0, 0, 0, 0.88);
+    }
+    .liquid-glass-sidebar {
+      background: rgba(15, 16, 20, 0.72);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <main class="min-h-screen p-gutter-xl flex items-center justify-center">
+
+    <!-- Desktop Settings Window -->
+    <div class="w-full max-w-6xl rounded-2xl liquid-glass-window overflow-hidden flex flex-col">
+
+      <!-- Windows 11 Titlebar -->
+      <header class="h-12 px-gutter-xl border-b border-outline-variant flex items-center justify-between bg-surface-container-low/60">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-4 h-4 rounded-full bg-primary-container shadow-[0_0_10px_rgba(34,211,238,0.65)]"></div>
+          <span class="font-headline text-title-md text-on-surface">OpenDive Control Center</span>
+          <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant">v2.4.0</span>
+        </div>
+        <div class="flex items-center gap-gutter-lg text-on-surface-variant">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">minimize</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">crop_square</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </div>
+      </header>
+
+      <!-- Window Body: Sidebar + Main Content -->
+      <div class="grid grid-cols-12">
+
+        <!-- Left Frosted Glass Sidebar -->
+        <aside class="col-span-3 liquid-glass-sidebar border-r border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-xl">
+          <nav aria-label="Settings Navigation" class="flex flex-col gap-gutter-xs">
+            <a href="#general" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+              <span>General</span>
+            </a>
+            <a href="#models" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-lg bg-surface-container-high border border-primary/40 text-primary shadow-[0_0_16px_rgba(34,211,238,0.12)] font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span>
+              <span>Models &amp; Providers</span>
+            </a>
+            <a href="#voice" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">graphic_eq</span>
+              <span>Voice &amp; Audio</span>
+            </a>
+            <a href="#safety" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shield</span>
+              <span>Safety &amp; Speed</span>
+            </a>
+            <a href="#instructions" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+              <span>Custom Instructions</span>
+            </a>
+            <a href="#hotkeys" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">keyboard</span>
+              <span>Hotkeys</span>
+            </a>
+            <a href="#privacy" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+              <span>Privacy</span>
+            </a>
+          </nav>
+
+          <div class="p-gutter-md rounded-lg bg-surface-container/70 border border-outline-variant flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-2 h-2 rounded-full bg-success"></span>
+              <span class="font-label text-label-sm text-on-surface">Ollama Daemon Online</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant">127.0.0.1:11434</span>
+          </div>
+        </aside>
+
+        <!-- Main Content View: Models & Providers + Safety & Speed -->
+        <section class="col-span-9 p-gutter-xl flex flex-col gap-gutter-xl">
+
+          <!-- Header + Local-First Toggle Badge -->
+          <div class="flex items-center justify-between gap-gutter-lg pb-gutter-lg border-b border-outline-variant">
+            <div>
+              <h1 class="font-headline text-headline-lg text-on-surface">Models &amp; Providers</h1>
+              <p class="font-body text-body-md text-on-surface-variant">Configure local Ollama vision inference and optional encrypted cloud fallbacks.</p>
+            </div>
+
+            <div class="flex items-center gap-gutter-md px-gutter-lg py-gutter-sm rounded-full bg-secondary-container/70 border border-secondary/40">
+              <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">memory</span>
+              <span class="font-label text-label-lg text-on-secondary-container">Local-First</span>
+              <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard" type="button" role="switch" aria-checked="true" aria-label="Local-First mode" class="relative inline-flex h-6 w-11 shrink-0 rounded-full border border-primary/50 bg-primary-container shadow-[0_0_12px_rgba(34,211,238,0.35)]">
+                <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 translate-y-[1px] rounded-full bg-on-primary-container"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ollama Local Model Selector -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-gutter-xl rounded-xl bg-surface-container/75 border border-outline-variant shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)] flex items-center justify-between gap-gutter-xl">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ollama Local Vision Model</h2>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-primary-container/15 border border-primary/30 font-label text-label-sm text-primary">Active</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Primary multimodal model for screen parsing and action planning.</p>
+            </div>
+
+            <div class="flex items-center gap-gutter-md shrink-0">
+              <select aria-label="Ollama local model" class="rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-mono text-mono-sm px-gutter-md py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+                <option selected>qwen2.5vl:7b (4.8 GB VRAM)</option>
+                <option>llama3.2-vision:11b (7.9 GB VRAM)</option>
+                <option>minicpm-v:8b (5.4 GB VRAM)</option>
+              </select>
+              <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-surface-container-high border border-outline-variant font-label text-label-lg text-on-surface hover:border-primary/50 transition-colors duration-state-change">
+                Verify
+              </button>
+            </div>
+          </article>
+
+          <!-- Optional Cloud API Provider Cards -->
+          <div class="flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-md text-on-surface">Optional Cloud API Providers</h2>
+            <div class="grid grid-cols-2 gap-gutter-lg">
+
+              <!-- OpenAI -->
+              <article class="p-gutter-lg rounded-xl bg-surface-container/70 border border-outline-variant shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-on-surface">OpenAI</span>
+                  <span class="font-mono text-mono-sm text-success">Connected</span>
+                </div>
+                <div class="relative flex items-center">
+                  <span class="absolute left-3 material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">lock</span>
+                  <input type="password" value="sk-proj-9481a9c28f01" aria-label="OpenAI API Key" class="w-full pl-9 pr-gutter-md py-gutter-sm rounded-md bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface">
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-body-sm text-on-surface-variant">GPT-4o / Computer Use</span>
+                  <button type="button" class="px-gutter-md py-1.5 rounded-full bg-surface-container-high border border-outline-variant font-label text-label-sm text-on-surface hover:border-primary/50">Test Connection</button>
+                </div>
+              </article>
+
+              <!-- Anthropic -->
+              <article class="p-gutter-lg rounded-xl bg-surface-container/70 border border-outline-variant shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-on-surface">Anthropic</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant">Standby</span>
+                </div>
+                <div class="relative flex items-center">
+                  <span class="absolute left-3 material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">lock</span>
+                  <input type="password" value="sk-ant-api03-7712e9b" aria-label="Anthropic API Key" class="w-full pl-9 pr-gutter-md py-gutter-sm rounded-md bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface">
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-body-sm text-on-surface-variant">Claude Sonnet Vision</span>
+                  <button type="button" class="px-gutter-md py-1.5 rounded-full bg-surface-container-high border border-outline-variant font-label text-label-sm text-on-surface hover:border-primary/50">Test Connection</button>
+                </div>
+              </article>
+
+              <!-- Gemini -->
+              <article class="p-gutter-lg rounded-xl bg-surface-container/70 border border-outline-variant shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-on-surface">Gemini</span>
+                  <span class="font-mono text-mono-sm text-success">Connected</span>
+                </div>
+                <div class="relative flex items-center">
+                  <span class="absolute left-3 material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">lock</span>
+                  <input type="password" value="AIzaSyD-8291kLm9" aria-label="Gemini API Key" class="w-full pl-9 pr-gutter-md py-gutter-sm rounded-md bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface">
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-body-sm text-on-surface-variant">Gemini 2.5 Pro</span>
+                  <button type="button" class="px-gutter-md py-1.5 rounded-full bg-surface-container-high border border-outline-variant font-label text-label-sm text-on-surface hover:border-primary/50">Test Connection</button>
+                </div>
+              </article>
+
+              <!-- OpenRouter -->
+              <article class="p-gutter-lg rounded-xl bg-surface-container/70 border border-outline-variant shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-on-surface">OpenRouter</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant">Not Configured</span>
+                </div>
+                <div class="relative flex items-center">
+                  <span class="absolute left-3 material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">lock</span>
+                  <input type="password" placeholder="sk-or-v1-••••••••••••" aria-label="OpenRouter API Key" class="w-full pl-9 pr-gutter-md py-gutter-sm rounded-md bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface placeholder:text-on-surface-variant">
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-body-sm text-on-surface-variant">Unified Fallback Router</span>
+                  <button type="button" class="px-gutter-md py-1.5 rounded-full bg-surface-container-high border border-outline-variant font-label text-label-sm text-on-surface hover:border-primary/50">Test Connection</button>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Action Speed Selector & Safety Toggles -->
+          <div class="pt-gutter-lg border-t border-outline-variant grid grid-cols-12 gap-gutter-xl items-start">
+            <div class="col-span-5 flex flex-col gap-gutter-sm">
+              <h2 class="font-title text-title-md text-on-surface">Action Speed</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Controls pause duration between cursor moves and clicks.</p>
+              <div role="tablist" aria-label="Action speed" class="inline-flex items-center gap-gutter-xs p-1 rounded-full bg-surface-container-low border border-outline-variant self-start mt-1">
+                <button role="tab" aria-selected="false" type="button" class="speed-tab px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm">Deliberate</button>
+                <button role="tab" aria-selected="true" type="button" class="speed-tab px-gutter-md py-1.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm shadow-[0_0_12px_rgba(34,211,238,0.28)]">Balanced</button>
+                <button role="tab" aria-selected="false" type="button" class="speed-tab px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm">Fast</button>
+              </div>
+            </div>
+
+            <div class="col-span-7 flex flex-col gap-gutter-sm">
+              <label class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-lg bg-surface-container/60 border border-outline-variant cursor-pointer">
+                <div>
+                  <span class="font-body text-body-md text-on-surface block">Safety Confirmation Gate</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Require approval before sending messages, deleting files, or purchases.</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 rounded-full border border-primary/50 bg-primary-container">
+                  <span class="inline-block h-5 w-5 translate-x-5 translate-y-[1px] rounded-full bg-on-primary-container"></span>
+                </button>
+              </label>
+
+              <label class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-lg bg-surface-container/60 border border-outline-variant cursor-pointer">
+                <div>
+                  <span class="font-body text-body-md text-on-surface block">Redact Sensitive Windows</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Mask password managers and banking tabs from vision screenshots.</span>
+                </div>
+                <button type="button" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 rounded-full border border-primary/50 bg-primary-container">
+                  <span class="inline-block h-5 w-5 translate-x-5 translate-y-[1px] rounded-full bg-on-primary-container"></span>
+                </button>
+              </label>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.querySelectorAll('.speed-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.speed-tab').forEach(t => {
+          t.setAttribute('aria-selected', 'false');
+          t.className = 'speed-tab px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm';
+        });
+        btn.setAttribute('aria-selected', 'true');
+        btn.className = 'speed-tab px-gutter-md py-1.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm shadow-[0_0_12px_rgba(34,211,238,0.28)]';
+      });
+    });
+  </script>
+
+
+</body></html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabs — OpenDive Liquid Glass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body p-gutter-xl max-w-5xl mx-auto">
+
+  <header class="mb-12">
+    <h1 class="font-headline text-headline-lg text-on-surface mb-2">Tabs</h1>
+    <p class="font-body text-body-md text-on-surface-variant">
+      Segmented pill switchers for Companion Modes and Speed profiles.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">horizontal</h2>
+    <p class="font-body text-body-sm text-on-surface-variant mb-6">
+      Segmented glass pill switcher for Companion Modes (Drive, DryRun, Background, Guide).
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: tabs-horizontal -->
+      <div
+        data-component-id="tabs-horizontal"
+        data-component-type="tabs"
+        data-component-variant="horizontal"
+      >
+        <div role="tablist" aria-label="Companion Modes" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-surface-container-low/90 border border-outline-variant shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]">
+          <button
+            role="tab"
+            id="tab-drive"
+            aria-selected="true"
+            aria-controls="panel-drive"
+            tabindex="0"
+            class="px-gutter-md py-1.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm shadow-[0_0_14px_rgba(34,211,238,0.28)] transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-sm">Drive</span>
+          </button>
+          <button
+            role="tab"
+            id="tab-dryrun"
+            aria-selected="false"
+            aria-controls="panel-dryrun"
+            tabindex="-1"
+            class="px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-sm">DryRun</span>
+          </button>
+          <button
+            role="tab"
+            id="tab-background"
+            aria-selected="false"
+            aria-controls="panel-background"
+            tabindex="-1"
+            class="px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-sm">Background</span>
+          </button>
+          <button
+            role="tab"
+            id="tab-guide"
+            aria-selected="false"
+            aria-controls="panel-guide"
+            tabindex="-1"
+            class="px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change"
+          >
+            <span data-design-text-token="label-sm">Guide</span>
+          </button>
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-drive"
+          aria-labelledby="tab-drive"
+          tabindex="0"
+          class="mt-gutter-md text-body-sm text-on-surface-variant"
+        >
+          Direct cursor and keyboard execution with Safety Confirmation Gates.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">with-icon</h2>
+    <p class="font-body text-body-sm text-on-surface-variant mb-6">
+      Icon-paired segmented control for speed or provider views.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: tabs-with-icon -->
+      <div
+        data-component-id="tabs-with-icon"
+        data-component-type="tabs"
+        data-component-variant="with-icon"
+      >
+        <div role="tablist" aria-label="Action speed" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-surface-container-low/90 border border-outline-variant">
+          <button
+            role="tab"
+            id="tab-deliberate"
+            aria-selected="false"
+            aria-controls="panel-deliberate"
+            tabindex="-1"
+            class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm"
+          >
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">shield</span>
+            <span data-design-text-token="label-sm">Deliberate</span>
+          </button>
+          <button
+            role="tab"
+            id="tab-balanced"
+            aria-selected="true"
+            aria-controls="panel-balanced"
+            tabindex="0"
+            class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm"
+          >
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-sm">Balanced</span>
+          </button>
+          <button
+            role="tab"
+            id="tab-fast"
+            aria-selected="false"
+            aria-controls="panel-fast"
+            tabindex="-1"
+            class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm"
+          >
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">bolt</span>
+            <span data-design-text-token="label-sm">Fast</span>
+          </button>
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-balanced"
+          aria-labelledby="tab-balanced"
+          tabindex="0"
+          class="mt-gutter-md text-body-sm text-on-surface-variant"
+        >
+          Standard verification cadence.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

@@ -9,7 +9,7 @@ Jede Phase endet mit einem kompilierbaren, testbaren Stand und einem Commit.
 | 3 | Input-Engine (`SendInput`), Safety-Gates, `Esc Esc`-Kill-Switch | **umgesetzt** |
 | 4 | Transparentes Multi-Monitor-Annotations-Overlay | **umgesetzt** |
 | 5 | LLM-Vision-Agent-Loop, Ollama + Cloud-Provider, DPAPI-Secrets | **umgesetzt** |
-| 6 | Lokale Voice-Steuerung: Whisper, VAD, Barge-In | geplant |
+| 6 | Lokale Voice-Steuerung: Whisper, VAD, Barge-In | **umgesetzt** |
 | 7 | Settings-UI, Custom Instructions, Testhärtung, CI/CD, Installer | geplant |
 
 ## Phase 1 – Fundament
@@ -90,11 +90,20 @@ Details: [AGENT.md](AGENT.md).
 
 ## Phase 6 – Voice
 
-- WASAPI-Capture, VAD, Whisper.cpp
-- finale und partielle Transkripte
-- Barge-In mit sofortiger Pause
-- optionale lokale TTS
-- Echo-Guard und Push-to-Talk-Fallback
+Erreicht:
+
+- WASAPI-Capture über NAudio mit Downmix, blockstabilem Resampling auf 16 kHz und Pegelmessung
+- Silero-VAD über sherpa-onnx mit modellfreiem Energy-Fallback
+- Utterance-Segmentierung mit Pre-Roll, Speech-Onset, Hangover, Max-Länge und Flush
+- lokale Transkription über Whisper.net sowie optional Sherpa-ONNX (Parakeet TDT v3)
+- Barge-in-Controller mit sofortiger Pause, TTS-Stopp und `< 200 ms`-Reaktionsnachweis
+- Echo-Guard, Intent-Buffer für Multi-Step-Referenzen und Live-Interrupts
+- optionale lokale Sprachausgabe über Windows SAPI
+- Pill-Integration mit 18-Balken-Wellenform, Mikrofon-Toggle und inline Safety Confirmation Gate
+- Stitch-Design-Referenzen, neues App-Icon aus der Brand Identity
+- Unit-Tests für Audio-Mathe, VAD, Segmentierung, Interaction und Transkriptions-Verfügbarkeit
+
+Details: [VOICE.md](VOICE.md).
 
 ## Phase 7 – Release
 

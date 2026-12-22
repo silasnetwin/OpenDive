@@ -6,6 +6,7 @@ using OpenDive.Agent.Providers;
 using OpenDive.App.ViewModels;
 using OpenDive.Core.Agent;
 using OpenDive.Core.Settings;
+using OpenDive.Core.Voice;
 using OpenDive.Platform;
 
 namespace OpenDive.App.Views;
@@ -19,10 +20,17 @@ public partial class SettingsWindow : Window
         AppSettings settings,
         ISettingsStore settingsStore,
         ISecretStore secretStore,
-        ProviderFactory providerFactory)
+        ProviderFactory providerFactory,
+        ISpeechSynthesizer synthesizer)
     {
         InitializeComponent();
-        _viewModel = new SettingsWindowViewModel(paths, settings, settingsStore, secretStore, providerFactory);
+        _viewModel = new SettingsWindowViewModel(
+            paths,
+            settings,
+            settingsStore,
+            secretStore,
+            providerFactory,
+            synthesizer);
         _viewModel.Saved += (_, updated) => SettingsSaved?.Invoke(this, updated);
         DataContext = _viewModel;
         Icon = new BitmapImage(new Uri("pack://application:,,,/Assets/opendive.ico", UriKind.Absolute));
@@ -100,6 +108,9 @@ public partial class SettingsWindow : Window
 
     private async void OnDiscoverModelsClick(object sender, RoutedEventArgs e) =>
         await _viewModel.DiscoverOllamaModelsAsync();
+
+    private async void OnTestSpeechClick(object sender, RoutedEventArgs e) =>
+        await _viewModel.TestSpeechAsync();
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
 }

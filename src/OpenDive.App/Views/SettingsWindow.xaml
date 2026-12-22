@@ -44,6 +44,37 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="12" />
         </Style>
+        <Style x:Key="ChipListBoxItemStyle" TargetType="{x:Type ListBoxItem}">
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="#A8B8CC" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                        <Border x:Name="Chip"
+                                Padding="12,5"
+                                Background="#101827"
+                                BorderBrush="#26344A"
+                                BorderThickness="1"
+                                CornerRadius="999">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chip" Property="Background" Value="#17233A" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Chip" Property="Background" Value="#164E63" />
+                                <Setter TargetName="Chip" Property="BorderBrush" Value="#22D3EE" />
+                                <Setter Property="Foreground" Value="#E0FBFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="SettingsTextBoxStyle" TargetType="{x:Type TextBox}">
             <Setter Property="Margin" Value="0,4,0,4" />
             <Setter Property="Padding" Value="8,6" />
@@ -242,6 +273,69 @@
                                        Style="{StaticResource MutedTextStyle}"
                                        Text="{Binding SaveStatus}" />
                         </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Voice &amp; Sprache" />
+                        <TextBlock Margin="0,6,0,0"
+                                   Style="{StaticResource MutedTextStyle}"
+                                   Text="Lokale Spracherkennung mit Whisper.net (Standard) oder optional Sherpa-ONNX (Parakeet TDT). Silero-VAD nutzt das Modell aus dem Models-Ordner, sonst greift der Energy-Fallback. Modelle werden nicht mitgeliefert." />
+
+                        <CheckBox Content="Spracheingabe in der Pill aktivieren"
+                                  IsChecked="{Binding EnableVoiceInput}" />
+                        <CheckBox Content="Lokale Sprachausgabe (Windows SAPI)"
+                                  IsChecked="{Binding EnableTextToSpeech}" />
+
+                        <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Transkriptions-Backend" />
+                        <ListBox Margin="0,6,0,0"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ItemContainerStyle="{StaticResource ChipListBoxItemStyle}"
+                                 ItemsSource="{Binding TranscriptionBackends}"
+                                 SelectedItem="{Binding TranscriptionBackend}">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding}" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Whisper-Modell (Datei im Models-Ordner)" />
+                        <TextBox Style="{StaticResource SettingsTextBoxStyle}"
+                                 Text="{Binding WhisperModel, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Whisper-Sprache (auto, de, en …)" />
+                        <TextBox Style="{StaticResource SettingsTextBoxStyle}"
+                                 Text="{Binding WhisperLanguage, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Silero-VAD-Modell (ONNX)" />
+                        <TextBox Style="{StaticResource SettingsTextBoxStyle}"
+                                 Text="{Binding SileroVadModel, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Sherpa-ONNX Modellordner (Parakeet TDT v3)" />
+                        <TextBox Style="{StaticResource SettingsTextBoxStyle}"
+                                 Text="{Binding SherpaModelDirectory, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Inferenz-Threads" />
+                        <TextBox Style="{StaticResource SettingsTextBoxStyle}"
+                                 Text="{Binding VoiceThreads, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                            <Button Click="OnTestSpeechClick"
+                                    Content="Stimme testen"
+                                    Style="{StaticResource SecondaryButtonStyle}" />
+                            <TextBlock Margin="12,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Style="{StaticResource MutedTextStyle}"
+                                       Text="{Binding VoiceTestStatus}" />
+                        </StackPanel>
+
+                        <TextBlock Margin="0,10,0,0"
+                                   Style="{StaticResource MutedTextStyle}"
+                                   Text="{Binding VoiceStatusText}" />
                     </StackPanel>
                 </Border>
 

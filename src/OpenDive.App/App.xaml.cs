@@ -24,6 +24,13 @@ using OpenDive.Automation.Input;
 using OpenDive.Automation.Safety;
 using OpenDive.Core.Agent;
 using OpenDive.Core.Automation;
+using OpenDive.Core.Voice;
+using OpenDive.Voice.Audio;
+using OpenDive.Voice.Capture;
+using OpenDive.Voice.Interaction;
+using OpenDive.Voice.Transcription;
+using OpenDive.Voice.Tts;
+using OpenDive.Voice.Vad;
 using OpenDive.Core.Display;
 using OpenDive.Core.Hotkeys;
 using OpenDive.Core.Perception;
@@ -84,6 +91,20 @@ public partial class App : Application
             return;
         }
 
+        if (TryGetArgumentValue(e.Args, "--diagnostics", out var voiceDiagnostic)
+            && string.Equals(voiceDiagnostic, "voice", StringComparison.OrdinalIgnoreCase))
+        {
+            var output = TryGetArgumentValue(e.Args, "--output", out var configuredOutput)
+                ? configuredOutput
+                : Path.Combine(Path.GetTempPath(), "OpenDive-voice-diagnostics.txt");
+            var seconds = TryGetArgumentValue(e.Args, "--seconds", out var configuredSeconds)
+                && int.TryParse(configuredSeconds, out var parsedSeconds)
+                    ? Math.Clamp(parsedSeconds, 1, 60)
+                    : 5;
+            Shutdown(RunVoiceDiagnostics(output, TimeSpan.FromSeconds(seconds)));
+            return;
+        }
+
         if (TryGetArgumentValue(e.Args, "--snapshot", out var snapshot)
             && string.Equals(snapshot, "overlay", StringComparison.OrdinalIgnoreCase))
         {
@@ -139,6 +160,7 @@ public partial class App : Application
         StartShell();
         _agentRuntime = _services!.GetRequiredService<AgentRuntimeService>();
         _agentRuntime.UpdateSettings(_settings);
+        _services!.GetRequiredService<VoiceRuntimeService>().UpdateSettings(_settings);
 
         if (HasArgument(e.Args, "--show-pill"))
         {
@@ -201,8 +223,9 @@ public partial class App : Application
         services.AddSingleton<ISafetyPolicy, DefaultSafetyPolicy>();
         services.AddSingleton<IInputBackend, SendInputBackend>();
         services.AddSingleton<WpfConfirmationService>();
+        services.AddSingleton<PillConfirmationService>();
         services.AddSingleton(sp => new ObservableConfirmationService(
-            sp.GetRequiredService<WpfConfirmationService>()));
+            sp.GetRequiredService<PillConfirmationService>()));
         services.AddSingleton<IConfirmationService>(sp => sp.GetRequiredService<ObservableConfirmationService>());
         services.AddSingleton<UserInputMonitor>();
         services.AddSingleton<ExecutionController>();
@@ -224,6 +247,11 @@ public partial class App : Application
         services.AddSingleton<IFastCommandHandler, FastCommandHandler>();
         services.AddSingleton<IAgentObservationSource, AgentObservationSource>();
         services.AddSingleton<AgentRuntimeService>();
+        services.AddSingleton<ISpeechSynthesizer, WindowsSapiSpeechSynthesizer>();
+        services.AddSingleton(sp => new BargeInController(
+            sp.GetRequiredService<IExecutionControl>(),
+            sp.GetRequiredService<ISpeechSynthesizer>()));
+        services.AddSingleton<VoiceRuntimeService>();
 
         services.AddTransient<TestbenchWindow>();
         services.AddSingleton<PillViewModel>();
@@ -251,6 +279,9 @@ public partial class App : Application
         _pillWindow = _services!.GetRequiredService<PillWindow>();
         _pillWindow.PositionChanged += OnPillPositionChanged;
         _pillPositioner = _services!.GetRequiredService<PillPositioner>();
+        _services!.GetRequiredService<PillConfirmationService>().Attach(
+            _services!.GetRequiredService<PillViewModel>(),
+            _pillWindow);
 
         var gestureText = _settings.General.TogglePillHotkey;
         if (!HotkeyGesture.TryParse(gestureText, out var gesture))
@@ -438,6 +469,91 @@ public partial class App : Application
         _overlayDemoTimer.Start();
     }
 
+    private int RunVoiceDiagnostics(string outputPath, TimeSpan duration)
+    {
+        var lines = new List<string> { $"Voice-Diagnose ({DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss})" };
+        try
+        {
+            var models = _paths!.ModelsDirectory;
+            if (!WasapiAudioCapture.TryCreate(out var capture, out var error) || capture is null)
+            {
+                lines.Add($"FEHLER: {error}");
+                return WriteVoiceReport(outputPath, lines, 2);
+            }
+
+            using (capture)
+            {
+                using var detector = VoiceActivityDetectorFactory.Create(
+                    TranscriberFactory.Resolve(models, _settings.Voice.SileroVadModel));
+                var segmenter = new VadSegmenter(detector);
+                var utterances = new List<VoiceUtterance>();
+                var windows = new List<float>();
+                var gate = new object();
+                var frames = 0;
+                var starts = 0;
+                var maxRms = 0f;
+                segmenter.SpeechStarted += (_, _) => Interlocked.Increment(ref starts);
+                segmenter.UtteranceCompleted += (_, utterance) =>
+                {
+                    lock (gate)
+                    {
+                        utterances.Add(utterance);
+                    }
+                };
+                capture.FrameAvailable += (_, samples) =>
+                {
+                    var level = AudioLevelMeter.Measure(samples.Span);
+                    lock (gate)
+                    {
+                        frames++;
+                        maxRms = Math.Max(maxRms, level.Rms);
+                        windows.AddRange(samples.ToArray());
+                        while (windows.Count >= segmenter.WindowSize)
+                        {
+                            var chunk = windows.GetRange(0, segmenter.WindowSize).ToArray();
+                            windows.RemoveRange(0, segmenter.WindowSize);
+                            segmenter.Process(chunk);
+                        }
+                    }
+                };
+                capture.StartAsync().GetAwaiter().GetResult();
+                Thread.Sleep(duration);
+                capture.StopAsync().GetAwaiter().GetResult();
+                segmenter.Flush();
+
+                lock (gate)
+                {
+                    lines.Add($"VAD: {detector.Name} ({detector.WindowSize} Samples/Window)");
+                    lines.Add($"Dauer: {duration.TotalSeconds:0.0}s");
+                    lines.Add($"Frames: {frames}");
+                    lines.Add($"Max RMS: {maxRms:0.0000} ({20 * Math.Log10(Math.Max(maxRms, 1e-6)):0.0} dBFS)");
+                    lines.Add($"Speech-Starts: {starts}");
+                    lines.Add($"Utterances: {utterances.Count} ({utterances.Sum(item => item.Duration.TotalSeconds):0.0}s gesamt)");
+                }
+            }
+
+            return WriteVoiceReport(outputPath, lines, 0);
+        }
+        catch (Exception exception)
+        {
+            lines.Add($"FEHLER: {exception.GetType().Name}: {exception.Message}");
+            return WriteVoiceReport(outputPath, lines, 1);
+        }
+    }
+
+    private static int WriteVoiceReport(string outputPath, List<string> lines, int exitCode)
+    {
+        var fullPath = Path.GetFullPath(outputPath);
+        var directory = Path.GetDirectoryName(fullPath);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        File.WriteAllLines(fullPath, lines);
+        return exitCode;
+    }
+
     private async Task<int> RunObservationDiagnosticsAsync(string outputDirectory)
     {
         try
@@ -552,11 +668,13 @@ public partial class App : Application
             _settings,
             _services!.GetRequiredService<ISettingsStore>(),
             _services!.GetRequiredService<ISecretStore>(),
-            _services!.GetRequiredService<ProviderFactory>());
+            _services!.GetRequiredService<ProviderFactory>(),
+            _services!.GetRequiredService<ISpeechSynthesizer>());
         _settingsWindow.SettingsSaved += (_, updated) =>
         {
             _settings = updated;
             _agentRuntime?.UpdateSettings(updated);
+            _services?.GetRequiredService<VoiceRuntimeService>().UpdateSettings(updated);
         };
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         _settingsWindow.Show();

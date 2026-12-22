@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toggle — OpenDive Liquid Glass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body p-gutter-xl max-w-5xl mx-auto">
+
+  <header class="mb-12">
+    <h1 class="font-headline text-headline-lg text-on-surface mb-2">Toggle</h1>
+    <p class="font-body text-body-md text-on-surface-variant">
+      Binary safety and privacy switches for OpenDive Settings & Control Center.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">standard</h2>
+    <p class="font-body text-body-sm text-on-surface-variant mb-6">
+      Standalone toggle switch in off and on states.
+    </p>
+    <div class="flex flex-wrap items-center gap-6">
+      <!-- COMPONENT: toggle-standard -->
+      <button data-component-id="toggle-standard" data-component-type="toggle" data-component-variant="standard"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              aria-label="Enable option"
+              class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-outline-variant bg-surface-container-high transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="pointer-events-none inline-block h-5 w-5 translate-x-0.5 translate-y-[1px] rounded-full bg-on-surface-variant transition-transform duration-state-change"></span>
+      </button>
+
+      <!-- COMPONENT: toggle-standard-on -->
+      <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard"
+              type="button"
+              role="switch"
+              aria-checked="true"
+              aria-label="Enabled option"
+              class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-primary/50 bg-primary-container shadow-[0_0_12px_rgba(34,211,238,0.35)] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 translate-y-[1px] rounded-full bg-on-primary-container transition-transform duration-state-change"></span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">with-label</h2>
+    <p class="font-body text-body-sm text-on-surface-variant mb-6">
+      Compact labeled switch for inline toolbar headers.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: toggle-label -->
+      <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label" class="inline-flex items-center gap-gutter-md cursor-pointer">
+        <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Local-First Mode</span>
+        <button type="button"
+                role="switch"
+                aria-checked="true"
+                class="relative inline-flex h-6 w-11 shrink-0 rounded-full border border-primary/50 bg-primary-container shadow-[0_0_12px_rgba(34,211,238,0.35)] transition-colors duration-state-change">
+          <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 translate-y-[1px] rounded-full bg-on-primary-container transition-transform duration-state-change"></span>
+        </button>
+      </label>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md text-on-surface mb-2">with-description</h2>
+    <p class="font-body text-body-sm text-on-surface-variant mb-6">
+      Full settings row toggle with contextual safety explanation.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: toggle-description -->
+      <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description" class="w-full max-w-lg flex items-center justify-between gap-gutter-lg p-gutter-lg rounded-lg bg-surface-container/70 border border-outline-variant cursor-pointer">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-body text-body-md text-on-surface font-medium" data-design-text-token="body-md">Safety Confirmation Gate</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm" id="toggle-desc-1">Pause and request approval before sending emails, deleting files, or submitting payments.</span>
+        </div>
+        <button type="button"
+                role="switch"
+                aria-checked="true"
+                aria-describedby="toggle-desc-1"
+                class="relative inline-flex h-6 w-11 shrink-0 rounded-full border border-primary/50 bg-primary-container shadow-[0_0_12px_rgba(34,211,238,0.35)] transition-colors duration-state-change">
+          <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 translate-y-[1px] rounded-full bg-on-primary-container transition-transform duration-state-change"></span>
+        </button>
+      </label>
+    </div>
+  </section>
+
+</body>
+</html>

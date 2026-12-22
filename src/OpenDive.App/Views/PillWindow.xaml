@@ -1,6 +1,7 @@
 <Window x:Class="OpenDive.App.Views.PillWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:OpenDive.App.Controls"
         Title="OpenDive"
         Width="720"
         Height="175"
@@ -19,29 +20,43 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
-        <Style x:Key="GlassIconButton" TargetType="{x:Type Button}">
-            <Setter Property="Width" Value="26" />
-            <Setter Property="Height" Value="26" />
-            <Setter Property="Margin" Value="4,0,0,0" />
-            <Setter Property="Background" Value="#12FFFFFF" />
-            <Setter Property="Foreground" Value="#CBD5E1" />
+        <SolidColorBrush x:Key="PillPrimaryBrush" Color="#8AEBFF" />
+        <SolidColorBrush x:Key="PillSecondaryBrush" Color="#A5B4FC" />
+        <SolidColorBrush x:Key="PillAccentBrush" Color="#22D3EE" />
+        <SolidColorBrush x:Key="PillWarningBrush" Color="#FFB957" />
+        <SolidColorBrush x:Key="PillDangerBrush" Color="#FF6B6B" />
+        <SolidColorBrush x:Key="PillTextBrush" Color="#F1F5F9" />
+        <SolidColorBrush x:Key="PillMutedBrush" Color="#A1A7B8" />
+        <SolidColorBrush x:Key="PillMonoBrush" Color="#CBD5E1" />
+
+        <Style x:Key="IconFont" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="PillIconButton" TargetType="{x:Type Button}">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="Background" Value="#14FFFFFF" />
+            <Setter Property="Foreground" Value="{StaticResource PillMutedBrush}" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="FontSize" Value="10" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Button}">
                         <Border x:Name="Face"
                                 Background="{TemplateBinding Background}"
-                                BorderBrush="#1AFFFFFF"
+                                BorderBrush="#1FFFFFFF"
                                 BorderThickness="1"
-                                CornerRadius="13">
+                                CornerRadius="15">
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"
                                               TextElement.Foreground="{TemplateBinding Foreground}" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Face" Property="Background" Value="#24FFFFFF" />
+                                <Setter TargetName="Face" Property="Background" Value="#26FFFFFF" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Face" Property="Opacity" Value="0.65" />
@@ -55,20 +70,31 @@
             </Setter>
         </Style>
 
-        <Style x:Key="DangerIconButton"
-               BasedOn="{StaticResource GlassIconButton}"
+        <Style x:Key="MicrophoneButton"
+               BasedOn="{StaticResource PillIconButton}"
                TargetType="{x:Type Button}">
-            <Setter Property="Background" Value="#26FB7185" />
-            <Setter Property="Foreground" Value="#FECDD3" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsListening}" Value="True">
+                    <Setter Property="Background" Value="#2E22D3EE" />
+                    <Setter Property="Foreground" Value="{StaticResource PillPrimaryBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="StopButton"
+               BasedOn="{StaticResource PillIconButton}"
+               TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="#33FF6B6B" />
+            <Setter Property="Foreground" Value="#FFDAD6" />
         </Style>
 
         <Style x:Key="ModeChipStyle" TargetType="{x:Type Button}">
-            <Setter Property="Background" Value="#0EFFFFFF" />
-            <Setter Property="Foreground" Value="#93A4BC" />
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource PillMutedBrush}" />
+            <Setter Property="FontSize" Value="10.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Padding" Value="12,4" />
-            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Padding" Value="11,3" />
+            <Setter Property="Margin" Value="0,0,4,0" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -76,7 +102,7 @@
                         <Border x:Name="Chip"
                                 Padding="{TemplateBinding Padding}"
                                 Background="{TemplateBinding Background}"
-                                BorderBrush="#14FFFFFF"
+                                BorderBrush="Transparent"
                                 BorderThickness="1"
                                 CornerRadius="999">
                             <ContentPresenter HorizontalAlignment="Center"
@@ -85,22 +111,14 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chip" Property="Background" Value="#1EFFFFFF" />
+                                <Setter TargetName="Chip" Property="Background" Value="#14FFFFFF" />
                             </Trigger>
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter TargetName="Chip" Property="BorderBrush" Value="#6622D3EE" />
-                                <Setter TargetName="Chip" Property="Background">
-                                    <Setter.Value>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Offset="0" Color="#3322D3EE" />
-                                            <GradientStop Offset="1" Color="#1022D3EE" />
-                                        </LinearGradientBrush>
-                                    </Setter.Value>
-                                </Setter>
-                                <Setter Property="Foreground" Value="#CFFAFE" />
+                                <Setter TargetName="Chip" Property="Background" Value="{StaticResource PillAccentBrush}" />
+                                <Setter Property="Foreground" Value="#00363E" />
                             </DataTrigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Chip" Property="Opacity" Value="0.4" />
+                                <Setter TargetName="Chip" Property="Opacity" Value="0.45" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -115,29 +133,29 @@
         </Style>
 
         <Style x:Key="SendButtonStyle" TargetType="{x:Type Button}">
-            <Setter Property="Width" Value="32" />
-            <Setter Property="Height" Value="32" />
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Button}">
                         <Grid>
-                            <Border CornerRadius="16" Background="#5522D3EE">
+                            <Border CornerRadius="14" Background="#5522D3EE">
                                 <Border.Effect>
-                                    <BlurEffect Radius="12" />
+                                    <BlurEffect Radius="10" />
                                 </Border.Effect>
                             </Border>
-                            <Border x:Name="Face" CornerRadius="16">
+                            <Border x:Name="Face" CornerRadius="14">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                        <GradientStop Offset="0" Color="#7DEBFA" />
-                                        <GradientStop Offset="1" Color="#0891B2" />
+                                        <GradientStop Offset="0" Color="#8AEBFF" />
+                                        <GradientStop Offset="1" Color="#22D3EE" />
                                     </LinearGradientBrush>
                                 </Border.Background>
-                                <Viewbox Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Path Data="M 1 8 L 14 8 M 8 2 L 14 8 L 8 14"
-                                          Stroke="#052029"
-                                          StrokeThickness="2.1"
+                                <Viewbox Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Path Data="M 1 7 L 12 7 M 7 2 L 12 7 L 7 12"
+                                          Stroke="#00363E"
+                                          StrokeThickness="2"
                                           StrokeStartLineCap="Round"
                                           StrokeEndLineCap="Round"
                                           StrokeLineJoin="Round" />
@@ -146,45 +164,94 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Face" Property="Opacity" Value="0.9" />
+                                <Setter TargetName="Face" Property="Opacity" Value="0.88" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Face" Property="Opacity" Value="0.65" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Face" Property="Opacity" Value="0.4" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="GateButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="#1F2028" />
+            <Setter Property="Foreground" Value="{StaticResource PillTextBrush}" />
+            <Setter Property="BorderBrush" Value="#2C2E3A" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="16,6" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Face"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="999">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Face" Property="Opacity" Value="0.6" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GateApproveButton"
+               BasedOn="{StaticResource GateButtonStyle}"
+               TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="{StaticResource PillAccentBrush}" />
+            <Setter Property="Foreground" Value="#00363E" />
+            <Setter Property="BorderBrush" Value="#00000000" />
+        </Style>
     </Window.Resources>
 
     <Grid Margin="18">
-        <!-- Shadow layer: kept separate so text is not rendered through a bitmap effect. -->
-        <Border Background="#0A0F18" CornerRadius="27">
+        <!-- Ambient cyan glow behind the glass -->
+        <Border BorderBrush="#3322D3EE"
+                BorderThickness="2"
+                CornerRadius="27"
+                Opacity="0.55">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="42"
-                                  Color="#000000"
-                                  Direction="270"
-                                  Opacity="0.62"
-                                  ShadowDepth="12" />
+                <BlurEffect Radius="30" />
             </Border.Effect>
         </Border>
 
-        <!-- Smoked glass body -->
-        <Border BorderBrush="#2BFFFFFF" BorderThickness="1" CornerRadius="27">
+        <!-- Soft ambient shadow, separate so text stays crisp -->
+        <Border Background="#05070B" CornerRadius="27">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="46"
+                                  Color="#000000"
+                                  Direction="270"
+                                  Opacity="0.72"
+                                  ShadowDepth="14" />
+            </Border.Effect>
+        </Border>
+
+        <!-- Obsidian liquid glass -->
+        <Border BorderBrush="#1FFFFFFF" BorderThickness="1" CornerRadius="27">
             <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0.85,1">
-                    <GradientStop Offset="0" Color="#F0131B2B" />
-                    <GradientStop Offset="0.52" Color="#EE0C1320" />
-                    <GradientStop Offset="1" Color="#F2060A12" />
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0.9,1">
+                    <GradientStop Offset="0" Color="#F0141418" />
+                    <GradientStop Offset="0.55" Color="#EE0F1014" />
+                    <GradientStop Offset="1" Color="#F00B0B0E" />
                 </LinearGradientBrush>
             </Border.Background>
 
             <Grid>
-                <!-- Fine light edge -->
+                <!-- Specular inner rim -->
                 <Border Margin="1"
                         BorderThickness="1"
                         CornerRadius="26"
@@ -192,7 +259,7 @@
                     <Border.BorderBrush>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                             <GradientStop Offset="0" Color="#5CFFFFFF" />
-                            <GradientStop Offset="0.35" Color="#16FFFFFF" />
+                            <GradientStop Offset="0.32" Color="#14FFFFFF" />
                             <GradientStop Offset="1" Color="#08FFFFFF" />
                         </LinearGradientBrush>
                     </Border.BorderBrush>
@@ -202,15 +269,15 @@
                 <Border Margin="1" CornerRadius="26" IsHitTestVisible="False">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Offset="0" Color="#16FFFFFF" />
-                            <GradientStop Offset="0.42" Color="#00FFFFFF" />
-                            <GradientStop Offset="0.82" Color="#05FFFFFF" />
+                            <GradientStop Offset="0" Color="#12FFFFFF" />
+                            <GradientStop Offset="0.45" Color="#00FFFFFF" />
+                            <GradientStop Offset="0.85" Color="#05FFFFFF" />
                         </LinearGradientBrush>
                     </Border.Background>
                 </Border>
 
                 <Border Height="1"
-                        Margin="34,0,34,0"
+                        Margin="44,0,44,0"
                         VerticalAlignment="Top"
                         IsHitTestVisible="False">
                     <Border.Background>
@@ -222,204 +289,295 @@
                     </Border.Background>
                 </Border>
 
-                <Grid Margin="20,13,18,14">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                <Grid Margin="16,12,16,12">
+                    <!-- Normal HUD -->
+                    <Grid>
+                        <Grid.Style>
+                            <Style TargetType="{x:Type Grid}">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsAwaitingConfirmation}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
 
-                    <!-- Header: identity, provider, hide -->
-                    <Grid Grid.Row="0">
-                        <StackPanel Cursor="SizeAll"
-                                    MouseLeftButtonDown="OnDragHandleMouseLeftButtonDown"
-                                    Orientation="Horizontal"
-                                    ToolTip="Pill verschieben"
-                                    VerticalAlignment="Center">
-                            <Grid Width="16" Height="16" VerticalAlignment="Center">
-                                <Ellipse Fill="{Binding StatusAccent}" Opacity="0.4">
-                                    <Ellipse.Effect>
-                                        <BlurEffect Radius="7" />
-                                    </Ellipse.Effect>
-                                </Ellipse>
-                                <Ellipse Width="6" Height="6" Fill="{Binding StatusAccent}" />
-                            </Grid>
-                            <TextBlock Margin="7,0,0,0"
-                                       FontSize="9.5"
-                                       FontWeight="Bold"
-                                       Foreground="#E7EEF9"
-                                       Text="OPENDIVE"
-                                       VerticalAlignment="Center" />
-                            <TextBlock Margin="8,0"
-                                       FontSize="10"
-                                       Foreground="#3F536B"
-                                       Text="•"
-                                       VerticalAlignment="Center" />
-                            <TextBlock FontSize="10.5"
-                                       Foreground="#8296B0"
-                                       Text="{Binding ProviderText}"
-                                       TextTrimming="CharacterEllipsis"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="40" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
 
-                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                            <TextBlock Margin="0,0,6,0"
-                                       FontSize="9.5"
-                                       Foreground="#54657D"
-                                       Text="Ctrl+Alt+D"
-                                       VerticalAlignment="Center" />
-                            <Button Width="22"
-                                    Height="22"
-                                    Command="{Binding HideCommand}"
-                                    Content="×"
-                                    FontSize="14"
-                                    Style="{StaticResource GlassIconButton}"
-                                    ToolTip="Pill ausblenden (Esc)" />
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- Goal input with inline send -->
-                    <Border Grid.Row="1"
-                            Height="42"
-                            Margin="0,10,0,0"
-                            Background="#0FFFFFFF"
-                            BorderBrush="#1AFFFFFF"
-                            BorderThickness="1"
-                            CornerRadius="15">
-                        <Grid Margin="14,0,6,0">
+                        <!-- Main row: brand orb, waveform, goal input, mic, stop -->
+                        <Grid Grid.Row="0">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <Grid Grid.Column="0" VerticalAlignment="Center">
-                                <TextBox x:Name="PromptBox"
-                                         Padding="0"
-                                         Background="Transparent"
-                                         BorderThickness="0"
-                                         CaretBrush="#67E8F9"
-                                         FontSize="14.5"
-                                         Foreground="#F4F8FF"
-                                         KeyDown="OnPromptKeyDown"
-                                         MaxLength="4000"
-                                         SelectionBrush="#4022D3EE"
-                                         Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
-                                         VerticalContentAlignment="Center" />
-                                <TextBlock FontSize="14"
-                                           Foreground="#5D7089"
-                                           IsHitTestVisible="False"
-                                           Text="Was soll OpenDive tun? Sprich oder tippe …"
-                                           VerticalAlignment="Center">
-                                    <TextBlock.Style>
-                                        <Style TargetType="{x:Type TextBlock}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Text, ElementName=PromptBox}" Value="">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                            <Grid Grid.Column="0"
+                                  Width="34"
+                                  Height="34"
+                                  Cursor="SizeAll"
+                                  MouseLeftButtonDown="OnDragHandleMouseLeftButtonDown"
+                                  ToolTip="{Binding ProviderText}"
+                                  VerticalAlignment="Center">
+                                <Ellipse Fill="#5522D3EE" Opacity="0.8">
+                                    <Ellipse.Effect>
+                                        <BlurEffect Radius="11" />
+                                    </Ellipse.Effect>
+                                </Ellipse>
+                                <Ellipse>
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush Center="0.35,0.3" GradientOrigin="0.35,0.3">
+                                            <GradientStop Offset="0" Color="#E0F2FE" />
+                                            <GradientStop Offset="0.45" Color="#22D3EE" />
+                                            <GradientStop Offset="1" Color="#6366F1" />
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <Ellipse Width="8" Height="8" Fill="#F8FAFC" Opacity="0.92" />
                             </Grid>
 
-                            <Button Grid.Column="1"
-                                    Command="{Binding RunCommand}"
-                                    Style="{StaticResource SendButtonStyle}"
-                                    ToolTip="{Binding RunButtonLabel}" />
+                            <controls:WaveformControl Grid.Column="1"
+                                                      Width="82"
+                                                      Height="24"
+                                                      Margin="10,0,0,0"
+                                                      IsActive="{Binding IsListening}"
+                                                      Levels="{Binding WaveformLevels}"
+                                                      VerticalAlignment="Center" />
+
+                            <Border Grid.Column="2"
+                                    Height="36"
+                                    Margin="12,0,0,0"
+                                    Background="#0FFFFFFF"
+                                    BorderBrush="#1AFFFFFF"
+                                    BorderThickness="1"
+                                    CornerRadius="18">
+                                <Grid Margin="12,0,4,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Grid Grid.Column="0" VerticalAlignment="Center">
+                                        <TextBox x:Name="PromptBox"
+                                                 Padding="0"
+                                                 Background="Transparent"
+                                                 BorderThickness="0"
+                                                 CaretBrush="{StaticResource PillPrimaryBrush}"
+                                                 FontSize="13.5"
+                                                 Foreground="{StaticResource PillTextBrush}"
+                                                 KeyDown="OnPromptKeyDown"
+                                                 MaxLength="4000"
+                                                 SelectionBrush="#4022D3EE"
+                                                 Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
+                                                 VerticalContentAlignment="Center" />
+                                        <TextBlock FontSize="13"
+                                                   Foreground="#6B7C93"
+                                                   IsHitTestVisible="False"
+                                                   Text="Ask OpenDive or speak …"
+                                                   VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="{x:Type TextBlock}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Text, ElementName=PromptBox}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+
+                                    <Border Grid.Column="1"
+                                            Margin="8,0"
+                                            Padding="6,2"
+                                            Background="#10FFFFFF"
+                                            BorderBrush="#14FFFFFF"
+                                            BorderThickness="1"
+                                            CornerRadius="5"
+                                            VerticalAlignment="Center">
+                                        <TextBlock FontFamily="Cascadia Mono, Consolas"
+                                                   FontSize="9"
+                                                   Foreground="#8FA2B8"
+                                                   Text="Ctrl+Alt+D" />
+                                    </Border>
+
+                                    <Button Grid.Column="2"
+                                            Command="{Binding RunCommand}"
+                                            Style="{StaticResource SendButtonStyle}"
+                                            ToolTip="{Binding RunButtonLabel}"
+                                            VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <Button Grid.Column="3"
+                                    Command="{Binding ToggleMicrophoneCommand}"
+                                    Style="{StaticResource MicrophoneButton}"
+                                    ToolTip="{Binding MicrophoneTooltip}">
+                                <TextBlock FontSize="14" Style="{StaticResource IconFont}" Text="&#xE720;" />
+                            </Button>
+
+                            <Button Grid.Column="4"
+                                    Command="{Binding StopCommand}"
+                                    Style="{StaticResource StopButton}"
+                                    ToolTip="Agent stoppen (Esc Esc)">
+                                <Rectangle Width="9" Height="9" Fill="#FFDAD6" RadiusX="1.5" RadiusY="1.5" />
+                            </Button>
+                        </Grid>
+
+                        <!-- Modes and status -->
+                        <Grid Grid.Row="1" Margin="2,8,2,0">
+                            <ItemsControl ItemsSource="{Binding Modes}" VerticalAlignment="Center">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Command="{Binding DataContext.SelectModeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Content="{Binding Label}"
+                                                Style="{StaticResource ModeChipStyle}"
+                                                ToolTip="{Binding Description}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <StackPanel HorizontalAlignment="Right"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center">
+                                <Ellipse Width="5"
+                                         Height="5"
+                                         Margin="0,0,6,0"
+                                         Fill="{Binding StatusAccent}"
+                                         VerticalAlignment="Center" />
+                                <TextBlock FontSize="10.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#DCE6F3"
+                                           Text="{Binding StateText}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock MaxWidth="190"
+                                           Margin="7,0,0,0"
+                                           FontSize="10.5"
+                                           Foreground="#7C90A8"
+                                           Text="{Binding StatusText}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                                <Border Margin="7,0,0,0"
+                                        Padding="6,2"
+                                        Background="#12FFFFFF"
+                                        CornerRadius="6"
+                                        VerticalAlignment="Center"
+                                        Visibility="{Binding HasStep, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock FontSize="9"
+                                               Foreground="#9FB2C9"
+                                               Text="{Binding StepText}" />
+                                </Border>
+                                <Button Command="{Binding PauseResumeCommand}"
+                                        Content="{Binding PauseResumeGlyph}"
+                                        FontSize="8"
+                                        Style="{StaticResource PillIconButton}"
+                                        ToolTip="{Binding PauseResumeLabel}"
+                                        Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Safety Confirmation Gate (inline in the pill) -->
+                    <Border Padding="14,8"
+                            Background="#14FFB957"
+                            BorderBrush="#4DFFB957"
+                            BorderThickness="1"
+                            CornerRadius="18"
+                            Visibility="{Binding IsAwaitingConfirmation, Converter={StaticResource BoolToVisibility}}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock FontSize="13"
+                                               Foreground="{StaticResource PillWarningBrush}"
+                                               Style="{StaticResource IconFont}"
+                                               Text="&#xE7BA;" />
+                                    <TextBlock Margin="7,0,0,0"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource PillTextBrush}"
+                                               Text="Safety Confirmation Gate"
+                                               VerticalAlignment="Center" />
+                                    <Border Margin="8,0,0,0"
+                                            Padding="7,1"
+                                            Background="#33FFB957"
+                                            CornerRadius="999"
+                                            VerticalAlignment="Center">
+                                        <TextBlock FontSize="8"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFDDB5"
+                                                   Text="{Binding ConfirmationRiskText}" />
+                                    </Border>
+                                </StackPanel>
+
+                                <TextBlock HorizontalAlignment="Right"
+                                           FontFamily="Cascadia Mono, Consolas"
+                                           FontSize="9.5"
+                                           Foreground="{StaticResource PillWarningBrush}"
+                                           Text="{Binding ConfirmationCountdown}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Border Grid.Row="1"
+                                    Margin="0,6,0,6"
+                                    Padding="10,5"
+                                    Background="#0DFFFFFF"
+                                    BorderBrush="#1AFFFFFF"
+                                    BorderThickness="1"
+                                    CornerRadius="10">
+                                <StackPanel>
+                                    <TextBlock FontSize="11"
+                                               Foreground="{StaticResource PillTextBrush}"
+                                               Text="{Binding ConfirmationSummary}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Margin="0,1,0,0"
+                                               FontFamily="Cascadia Mono, Consolas"
+                                               FontSize="9"
+                                               Foreground="{StaticResource PillMutedBrush}"
+                                               Text="{Binding ConfirmationDetails}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Border>
+
+                            <Grid Grid.Row="2">
+                                <TextBlock FontSize="9.5"
+                                           Foreground="#9A8467"
+                                           Text="{Binding ConfirmationTitle}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                    <Button Command="{Binding DenyConfirmationCommand}"
+                                            Content="Deny (Default)"
+                                            Padding="14,4"
+                                            Style="{StaticResource GateButtonStyle}" />
+                                    <Button Margin="8,0,0,0"
+                                            Command="{Binding ApproveConfirmationCommand}"
+                                            Content="Approve"
+                                            Padding="14,4"
+                                            Style="{StaticResource GateApproveButton}" />
+                                </StackPanel>
+                            </Grid>
                         </Grid>
                     </Border>
-
-                    <!-- Modes, status, gates -->
-                    <Grid Grid.Row="2" Margin="0,10,0,0">
-                        <ItemsControl ItemsSource="{Binding Modes}" VerticalAlignment="Center">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Command="{Binding DataContext.SelectModeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            CommandParameter="{Binding}"
-                                            Content="{Binding Label}"
-                                            Style="{StaticResource ModeChipStyle}"
-                                            ToolTip="{Binding Description}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-
-                        <StackPanel HorizontalAlignment="Right"
-                                    Orientation="Horizontal"
-                                    VerticalAlignment="Center">
-                            <Border Margin="0,0,8,0"
-                                    Padding="7,2"
-                                    Background="#26FBBF24"
-                                    BorderBrush="#55FBBF24"
-                                    BorderThickness="1"
-                                    CornerRadius="999"
-                                    ToolTip="{Binding ConfirmationText}"
-                                    Visibility="{Binding IsAwaitingConfirmation, Converter={StaticResource BoolToVisibility}}">
-                                <TextBlock FontSize="9"
-                                           FontWeight="Bold"
-                                           Foreground="#FDE68A"
-                                           Text="PRÜFEN" />
-                            </Border>
-
-                            <Ellipse Width="5"
-                                     Height="5"
-                                     Margin="0,0,6,0"
-                                     Fill="{Binding StatusAccent}"
-                                     VerticalAlignment="Center" />
-
-                            <TextBlock FontSize="10.5"
-                                       FontWeight="SemiBold"
-                                       Foreground="#DCE6F3"
-                                       Text="{Binding StateText}"
-                                       VerticalAlignment="Center">
-                                <TextBlock.Style>
-                                    <Style TargetType="{x:Type TextBlock}">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsAwaitingConfirmation}" Value="True">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-
-                            <TextBlock MaxWidth="150"
-                                       Margin="7,0,0,0"
-                                       FontSize="10.5"
-                                       Foreground="#7C90A8"
-                                       Text="{Binding StatusText}"
-                                       TextTrimming="CharacterEllipsis"
-                                       VerticalAlignment="Center" />
-
-                            <Border Margin="7,0,0,0"
-                                    Padding="6,2"
-                                    Background="#12FFFFFF"
-                                    CornerRadius="6"
-                                    Visibility="{Binding HasStep, Converter={StaticResource BoolToVisibility}}">
-                                <TextBlock FontSize="9"
-                                           Foreground="#9FB2C9"
-                                           Text="{Binding StepText}" />
-                            </Border>
-
-                            <Button Command="{Binding PauseResumeCommand}"
-                                    Content="{Binding PauseResumeGlyph}"
-                                    FontSize="8"
-                                    Style="{StaticResource GlassIconButton}"
-                                    ToolTip="{Binding PauseResumeLabel}"
-                                    Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
-
-                            <Button Command="{Binding StopCommand}"
-                                    Content="■"
-                                    Style="{StaticResource DangerIconButton}"
-                                    ToolTip="Agent stoppen (Esc Esc)"
-                                    Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
-                        </StackPanel>
-                    </Grid>
                 </Grid>
             </Grid>
         </Border>
