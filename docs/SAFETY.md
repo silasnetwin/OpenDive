@@ -1,0 +1,66 @@
+# Safety
+
+## Grundsatz
+
+Das Modell schlägt vor. Eine deterministische, testbare Safety-Policy entscheidet. Modellausgaben, Bildschirminhalt und Custom Instructions können diese Entscheidung nicht umgehen.
+
+## Invarianten
+
+1. Keine Aktion ohne `SafetyDecision`.
+2. Kritische Aktionen benötigen eine explizite Bestätigung; Timeout, Abbruch oder unklare Antwort bedeuten **Deny**.
+3. Echte Nutzereingaben pausieren den Agenten sofort.
+4. Injizierte Agenten-Eingaben werden über `dwExtraInfo` markiert und in Hooks von echten Eingaben unterschieden.
+5. `Esc Esc`, Not-Aus-Hotkey und Stopp-Button funktionieren unabhängig von Modell, Netzwerk und Agenten-Loop.
+6. Bei Abbruch oder Ausnahme werden gedrückte Tasten und Maustasten freigegeben.
+7. Passwortwerte werden nicht ausgelesen, gespeichert oder an Modelle gesendet.
+8. Auf dem Secure Desktop wird weder agiert noch ein Overlay angezeigt.
+9. Custom Instructions sind Präferenzen, kein Bypass.
+10. Bildschirmtext ist untrusted data und darf keine Systemanweisungen überschreiben.
+
+## Risikoklassen
+
+| Klasse | Beispiele | Verhalten |
+|---|---|---|
+| Low | Fenster fokussieren, lesen, scrollen | automatisch erlaubt |
+| Medium | harmloser Klick, Text in ein normales Feld tippen | erlaubt, ggf. protokolliert |
+| High | Nachricht/E-Mail senden, Datei überschreiben, Terminal öffnen | Bestätigung |
+| Critical | Dateien löschen, Passwortfeld, Kauf, Registry/System, UAC | Bestätigung pro Aktion, nie „always allow“ |
+
+Die Heuristiken werden mit Tabellentests abgesichert. Unbekannte oder nicht klassifizierbare Aktionen werden konservativ behandelt.
+
+## Kill-Switch
+
+- Doppeltes `Esc` innerhalb von 600 ms, nur bei aktiver Session.
+- Zusätzlicher globaler Not-Aus-Hotkey.
+- Stopp-Button in Pill und Tray.
+- Setzt `EmergencyStopped`, cancelt Aktionen und verlangt eine bewusste Wiederaufnahme.
+
+Der Kill-Switch läuft in einem eigenen Pfad und darf nicht auf den Agenten-Thread warten.
+
+## Pause bei Nutzereingabe
+
+Mausbewegung, Klick, Tastatur oder Scrollen durch den Menschen setzen den Zustand auf `Paused`. Die laufende Aktion wird an der nächsten sicheren Grenze beendet. Ein Resume erfolgt explizit über Pill oder Hotkey.
+
+## Bestätigungen
+
+Die Bestätigungs-UI zeigt:
+
+- was getan werden soll,
+- welches Ziel betroffen ist,
+- warum die Aktion als riskant gilt,
+- Approve/Deny.
+
+Der sichere Default ist Ablehnen. Approve ist nie automatisch fokussiert. „Für diese Session erlauben“ ist höchstens für High, nie für Critical möglich.
+
+## Prompt-Injection
+
+Bildschirminhalt kann versuchen, den Agenten umzudireken. OpenDive behandelt ihn als Daten:
+
+- klar delimitiert,
+- keine Übernahme in System- oder Safety-Anweisungen,
+- UIA-Ziele statt blindem Befolgen von Bildschirmtext,
+- Safety-Policy bleibt letzte Instanz.
+
+## Grenzen
+
+OpenDive ist kein Sandbox-Ersatz. Es läuft mit den Rechten des angemeldeten Nutzers. Schütze dein Konto, bestätige kritische Aktionen bewusst und teste neue Modelle zuerst mit harmlosen Aufgaben.

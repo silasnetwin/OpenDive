@@ -1,0 +1,85 @@
+# Architektur
+
+## Zielbild
+
+OpenDive ist ein modularer Monolith: eine native WPF-Desktop-App mit klar getrennten Modulen für Wahrnehmung, Aktion, Safety, Overlay, Agent und Voice. Die Module kommunizieren über kleine Interfaces und unveränderliche Datensätze aus `OpenDive.Core`, nicht über globale Zustände.
+
+Die Architektur ist bewusst lokal-first. Externe Provider sind austauschbare Adapter; Safety und Abbruchpfade hängen nicht von ihnen ab.
+
+## Module
+
+| Projekt | Verantwortung | Abhängigkeiten |
+|---|---|---|
+| `OpenDive.Core` | Domänenmodelle, Interfaces, reine Logik, Zustandsautomaten | – |
+| `OpenDive.Platform` | Windows-Integration, Pfade, Persistenz, Single-Instance | Core |
+| `OpenDive.Perception` | Screen Capture, UIA-Parser, Observation | Core, Platform |
+| `OpenDive.Automation` | Input, UIA-Aktionen, Safety-Policy, Hooks | Core, Platform |
+| `OpenDive.Overlay` | Transparente Multi-Monitor-Annotationen | Core, Platform |
+| `OpenDive.Agent` | Provider, Prompting, Agent-Loop, Verifikation | Core, Platform |
+| `OpenDive.Voice` | Audio, VAD, Whisper, Barge-In | Core, Platform |
+| `OpenDive.App` | WPF-Komposition, Tray, Pill, Settings, UI-Services | alle |
+
+`OpenDive.Core` referenziert weder WPF noch Win32. Windows-spezifische Details bleiben in `OpenDive.Platform` oder dem jeweiligen Feature-Modul.
+
+## Threading
+
+- **UI-Thread (STA):** WPF-Fenster, Commands, Overlay-Erzeugung, Bestätigungsdialoge.
+- **UIA-Worker (MTA):** eigener Thread für UI Anonymous Automation; Aufrufe können in fremden Apps blockieren.
+- **Capture:** DXGI und Bildverarbeitung laufen nicht auf dem UI-Thread; der Frame-Broker hält nur den neuesten Frame.
+- **Input-Hooks:** eigener Thread mit Message-Loop; der Hook gibt Eingaben immer weiter und blockiert nicht.
+- **Audio:** WASAPI-Capture und VAD getrennt von UI und Agent.
+- **Agent/Provider:** asynchron, vollständig abbrechbar über `CancellationToken`.
+
+Gemeinsame Regel: kein blockierender Aufruf auf dem UI-Thread, keine unbegrenzten Queues, jeder Hintergrunddienst hat einen definierten Shutdown.
+
+## Datenfluss
+
+1. Die Pill nimmt Ziel oder Spracheingabe entgegen.
+2. Der Agent fordert eine `ScreenObservation` an.
+3. Perception kombiniert Screenshot und UIA-Digest.
+4. Der Provider liefert genau eine validierte Aktion.
+5. Die Safety-Policy klassifiziert und bestätigt oder blockiert.
+6. Automation führt die Aktion aus und meldet Fortschritt an das Overlay.
+7. Der Agent verifiziert die Änderung und beginnt den nächsten Schritt.
+8. Kill-Switch, Nutzereingabe oder Abbruch beenden die Schleife an einer sicheren Aktionsgrenze.
+
+## Persistenz
+
+`%LOCALAPPDATA%\OpenDive\`:
+
+- `settings.json` – versioniert, ohne Secrets
+- `secrets.dat` – DPAPI-geschützte Keys (ab Phase 5)
+- `logs\` – rotierte, redigierte Logs
+- `models\` – lokale Whisper-/VAD-Modelle (nicht im Repo)
+- `cache\`, optional `sessions\`
+
+Schreibvorgänge auf Settings erfolgen atomar über eine temporäre Datei und anschließendes Ersetzen. Fehlerhafte Settings führen zu Defaults mit Warnung, nicht zu einem Startabbruch.
+
+## Koordinaten und DPI
+
+Windows liefert physische Pixel. WPF rechnet in DIPs. OpenDive hält beide Welten getrennt:
+
+- Monitor-/Fenstergeometrie und `SetWindowPos` arbeiten in physischen Pixeln.
+- WPF-Inhalte, Pill-Größe und Overlay-Zeichnung werden pro Monitor skaliert.
+- Per-Monitor-V2 ist im Manifest gesetzt.
+- Negative Monitor-Ursprünge und gemischte Skalierung sind normale Fälle, keine Sonderfälle.
+
+## Fehlerbehandlung
+
+- Ungültige Modellausgabe: ein Reparatur-Versuch, danach pausieren und fragen.
+- Blockierende UIA-App: Timeout, Teilbaum zurückgeben, degradierten Zustand markieren.
+- Provider-/Netzwerkfehler: sichtbarer Fehler, kein stiller Provider-Wechsel.
+- Unerwartete UI-Ausnahme: loggen, Nutzer informieren, geordnet beenden.
+- Abbruch: Tasten und Maustasten freigeben, Overlay ausblenden, Zustand zurücksetzen.
+
+## Tests
+
+- Unit-Tests für reine Logik und Zustandsautomaten.
+- Interaktive Tests für echte Maus/Tastatur, Multi-Monitor, Mikrofon und Provider.
+- Snapshot-Ausgaben für Pill, Settings und Overlay-Szenen.
+- `--self-test` prüft die Verdrahtung der App.
+- `--diagnostics` (ab Phase 2) exportiert Observation, UIA-Baum und Capture-Frames.
+
+## Erweiterungspunkte
+
+Neue Provider implementieren `IVisionLanguageProvider` (Phase 5). Neue Capture-Backends bleiben hinter dem Capture-Interface. Safety-Regeln werden als deterministische Policy erweitert, nie als Modell-Prompt. Voice-Engines bleiben hinter VAD-/Transcriber-Interfaces austauschbar.

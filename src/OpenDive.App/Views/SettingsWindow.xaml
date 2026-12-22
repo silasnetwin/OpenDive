@@ -1,0 +1,157 @@
+<Window x:Class="OpenDive.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OpenDive – Einstellungen"
+        Width="760"
+        Height="600"
+        MinWidth="640"
+        MinHeight="480"
+        Background="{StaticResource AppBackgroundBrush}"
+        FontFamily="Segoe UI Variable Text"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        ShowInTaskbar="True"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="SectionTitleStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        </Style>
+        <Style x:Key="MutedTextStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="ValueTextStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#CBD5E1" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="CardStyle" TargetType="{x:Type Border}">
+            <Setter Property="Margin" Value="0,0,0,14" />
+            <Setter Property="Padding" Value="18" />
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AppBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <StackPanel>
+                <TextBlock FontSize="28" FontWeight="Bold" Text="OpenDive" />
+                <TextBlock Margin="0,4,0,0"
+                           Style="{StaticResource MutedTextStyle}"
+                           Text="Lokaler Computer-Use-Agent für Windows 11" />
+            </StackPanel>
+            <Border HorizontalAlignment="Right"
+                    Padding="12,6"
+                    Background="{StaticResource AccentMutedBrush}"
+                    CornerRadius="999"
+                    VerticalAlignment="Top">
+                <TextBlock FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="#A5F3FC"
+                           Text="{Binding VersionText}" />
+            </Border>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Phase 1 – Grundgerüst" />
+                        <TextBlock Margin="0,6,0,0"
+                                   Style="{StaticResource MutedTextStyle}"
+                                   Text="Tray-App, Floating Pill, globaler Hotkey, Single-Instance, Einstellungs-Persistenz und Monitor-Geometrie sind vorbereitet. Modell-, Voice- und Safety-Funktionen folgen in den nächsten Phasen." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Lokale Daten" />
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource MutedTextStyle}" Text="App-Daten" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource ValueTextStyle}" Text="{Binding Paths.RootDirectory}" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,8,0,0" Style="{StaticResource MutedTextStyle}" Text="Settings" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" Style="{StaticResource ValueTextStyle}" Text="{Binding Paths.SettingsFile}" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,8,0,0" Style="{StaticResource MutedTextStyle}" Text="Logs" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" Style="{StaticResource ValueTextStyle}" Text="{Binding Paths.LogsDirectory}" />
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,8,0,0" Style="{StaticResource MutedTextStyle}" Text="Modelle" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,8,0,0" Style="{StaticResource ValueTextStyle}" Text="{Binding Paths.ModelsDirectory}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Hotkeys" />
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="Pill ein-/ausblenden" />
+                            <Border Grid.Column="1"
+                                    Padding="10,4"
+                                    Background="{StaticResource SurfaceElevatedBrush}"
+                                    CornerRadius="6">
+                                <TextBlock FontFamily="Cascadia Mono, Consolas"
+                                           FontSize="12"
+                                           Foreground="{StaticResource AccentBrush}"
+                                           Text="{Binding HotkeyText}" />
+                            </Border>
+                        </Grid>
+                        <TextBlock Margin="0,8,0,0"
+                                   Style="{StaticResource MutedTextStyle}"
+                                   Text="Esc blendet die Pill aus. Doppeltes Esc wird in Phase 3 zum globalen Not-Aus." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Als Nächstes" />
+                        <TextBlock Margin="0,8,0,0"
+                                   Style="{StaticResource MutedTextStyle}"
+                                   Text="Phase 2: Screen Capture + UI Automation  ·  Phase 3: Input &amp; Safety  ·  Phase 4: Overlay  ·  Phase 5: Agent &amp; Provider  ·  Phase 6: Voice  ·  Phase 7: Release" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" Margin="0,18,0,0">
+            <Button HorizontalAlignment="Left"
+                    Click="OnOpenDataFolderClick"
+                    Content="Datenordner öffnen"
+                    Style="{StaticResource SecondaryButtonStyle}" />
+            <Button HorizontalAlignment="Right"
+                    Click="OnCloseClick"
+                    Content="Schließen"
+                    Style="{StaticResource SecondaryButtonStyle}" />
+        </Grid>
+    </Grid>
+</Window>

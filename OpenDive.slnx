@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OpenDive.Agent/OpenDive.Agent.csproj" />
+    <Project Path="src/OpenDive.App/OpenDive.App.csproj" />
+    <Project Path="src/OpenDive.Automation/OpenDive.Automation.csproj" />
+    <Project Path="src/OpenDive.Core/OpenDive.Core.csproj" />
+    <Project Path="src/OpenDive.Overlay/OpenDive.Overlay.csproj" />
+    <Project Path="src/OpenDive.Perception/OpenDive.Perception.csproj" />
+    <Project Path="src/OpenDive.Platform/OpenDive.Platform.csproj" />
+    <Project Path="src/OpenDive.Voice/OpenDive.Voice.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OpenDive.Agent.Tests/OpenDive.Agent.Tests.csproj" />
+    <Project Path="tests/OpenDive.Automation.Tests/OpenDive.Automation.Tests.csproj" />
+    <Project Path="tests/OpenDive.Core.Tests/OpenDive.Core.Tests.csproj" />
+    <Project Path="tests/OpenDive.Overlay.Tests/OpenDive.Overlay.Tests.csproj" />
+    <Project Path="tests/OpenDive.Perception.Tests/OpenDive.Perception.Tests.csproj" />
+    <Project Path="tests/OpenDive.Voice.Tests/OpenDive.Voice.Tests.csproj" />
+  </Folder>
+</Solution>
