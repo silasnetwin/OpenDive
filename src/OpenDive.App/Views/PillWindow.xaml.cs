@@ -68,6 +68,21 @@ public partial class PillWindow : Window
         }
     }
 
+    private void OnPromptKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+        {
+            return;
+        }
+
+        if (_viewModel.RunCommand.CanExecute(null))
+        {
+            _viewModel.RunCommand.Execute(null);
+        }
+
+        e.Handled = true;
+    }
+
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape)

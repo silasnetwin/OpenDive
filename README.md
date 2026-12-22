@@ -4,13 +4,14 @@ Lokaler, quelloffener Computer-Use-Agent für Windows 11 – als funktionaler, e
 
 OpenDive kombiniert Bildschirmwahrnehmung, Windows UI Automation, präzise Eingaben, ein transparentes Overlay und eine Safety-Schicht, die auch bei Modellfehlern nicht umgangen werden kann. Standardmäßig läuft alles lokal; Cloud-Modelle sind optional und müssen bewusst konfiguriert werden.
 
-> **Status: Phase 4 – Overlay.** Tray-App, Pill, Hotkey, Perception, Automation/Safety und das transparente Multi-Monitor-Overlay sind umgesetzt. Das Overlay zeigt Zielrahmen, Pfeile, Status, Klick-Ripples, die DryRun-Sequenzvorschau und Guide-Schritt-Hinweise. Agent und Voice folgen in den nächsten Phasen.
+> **Status: Phase 5 – Agent.** Tray-App, Pill, Hotkey, Perception, Automation/Safety, das Multi-Monitor-Overlay sowie der Vision-Agent-Loop mit Ollama- und Cloud-Providern, DPAPI-Secrets und Zero-LLM-Fast-Path sind umgesetzt. Voice folgt in Phase 6.
 
 ## Anforderungen
 
 - Windows 11 (x64)
 - .NET 10 SDK
-- Optional später: Ollama oder ein OpenAI-kompatibler lokaler Endpoint, Whisper-Modelle
+- Optional: Ollama oder ein OpenAI-kompatibler lokaler Endpoint (LM Studio, llama.cpp); Cloud-Keys für OpenAI, Anthropic, Gemini oder OpenRouter sind optional
+- Optional später: Whisper-Modelle für Voice
 
 ## Bauen und starten
 
@@ -21,6 +22,10 @@ dotnet run --project src/OpenDive.App -c Release
 ```
 
 Die App startet im System-Tray. `Ctrl+Alt+D` zeigt oder versteckt die Floating Pill, `Esc` blendet sie aus. Über das Tray-Menü erreichst du Einstellungen und Beenden.
+
+Die Pill bündelt Zieleingabe, Companion Modes (`Drive`, `Dry Run`, `Background`, `Guide`), Agenten-Status und Bestätigungs-Gates. Enter startet eine Aufgabe; während einer Session sendet Enter den Text als Barge-in. `Pause`/`Fortsetzen` und `Stopp` liegen direkt in der Pill, doppeltes `Esc` bleibt der globale Not-Aus.
+
+Provider, Modelle und API-Keys werden in den Einstellungen gepflegt. Keys landen ausschließlich DPAPI-geschützt in `%LOCALAPPDATA%\OpenDive\secrets.dat`; Cloud-Screenshots sind standardmäßig aus.
 
 Ein Start ohne Oberfläche für die interne Verdrahtungsprüfung:
 
@@ -50,6 +55,12 @@ Overlay-Snapshots ohne Bildschirmüberdeckung rendern:
 dotnet run --project src/OpenDive.App -c Release -- --snapshot overlay --output "$env:TEMP\OpenDive-overlay"
 ```
 
+Pill-Zustände (Idle, Running, Bestätigung) über dunklem und hellem Hintergrund rendern:
+
+```powershell
+dotnet run --project src/OpenDive.App -c Release -- --snapshot pill --output "$env:TEMP\OpenDive-pill"
+```
+
 Kurze Live-Demo über alle Monitore:
 
 ```powershell
@@ -58,7 +69,7 @@ dotnet run --project src/OpenDive.App -c Release -- --overlay-demo
 
 ## Datenschutz und Datenablage
 
-Standardmäßig werden keine Screenshots, Audioaufnahmen oder Telemetrie gespeichert oder hochgeladen. Der Diagnose-Modus ist die bewusste Ausnahme und schreibt nur auf expliziten Aufruf. Nicht-geheime Einstellungen und rotierte Logs liegen unter `%LOCALAPPDATA%\OpenDive`. API-Keys werden in späteren Phasen ausschließlich DPAPI-geschützt abgelegt und nie in Logs oder Settings-JSON geschrieben.
+Standardmäßig werden keine Screenshots, Audioaufnahmen oder Telemetrie gespeichert oder hochgeladen. Der Diagnose-Modus ist die bewusste Ausnahme und schreibt nur auf expliziten Aufruf. Nicht-geheime Einstellungen und rotierte Logs liegen unter `%LOCALAPPDATA%\OpenDive`. API-Keys werden ausschließlich DPAPI-geschützt abgelegt und nie in Logs oder Settings-JSON geschrieben. Cloud-Provider erhalten Screenshots nur nach expliziter Zustimmung; geheimnisähnliche UIA-Werte werden vorher redigiert.
 
 ## Safety
 
@@ -95,7 +106,7 @@ scripts/                Build, Test, Icon-Erzeugung
 | 2 | High-Speed Screen Capture und UI-Automation-Parser – **umgesetzt** |
 | 3 | Input-Engine, Safety-Gates, `Esc Esc`-Kill-Switch – **umgesetzt** |
 | 4 | Transparentes Multi-Monitor-Annotations-Overlay – **umgesetzt** |
-| 5 | LLM-Vision-Agent-Loop, Ollama und Cloud-Provider, DPAPI |
+| 5 | LLM-Vision-Agent-Loop, Ollama und Cloud-Provider, DPAPI – **umgesetzt** |
 | 6 | Lokale Voice-Steuerung, VAD, Whisper, Live-Interrupts |
 | 7 | Settings-UI, Custom Instructions, Tests, CI/CD, Installer |
 

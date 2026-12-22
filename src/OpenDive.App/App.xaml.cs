@@ -1,17 +1,28 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
+using System.Net.Http;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using OpenDive.Agent.Decisions;
+using OpenDive.Agent.FastPath;
+using OpenDive.Agent.Loop;
+using OpenDive.Agent.Prompting;
+using OpenDive.Agent.Providers;
+using OpenDive.Agent.Secrets;
+using OpenDive.Agent.Verification;
 using OpenDive.App.Logging;
 using OpenDive.App.Services;
 using OpenDive.App.ViewModels;
 using OpenDive.App.Views;
+using OpenDive.Automation.Actions;
+using OpenDive.Automation.Execution;
 using OpenDive.Automation.Input;
 using OpenDive.Automation.Safety;
+using OpenDive.Core.Agent;
 using OpenDive.Core.Automation;
 using OpenDive.Core.Display;
 using OpenDive.Core.Hotkeys;
@@ -41,6 +52,7 @@ public partial class App : Application
     private GlobalHotkeyService? _hotkeyService;
     private PillWindow? _pillWindow;
     private PillPositioner? _pillPositioner;
+    private AgentRuntimeService? _agentRuntime;
     private SettingsWindow? _settingsWindow;
     private AppPaths? _paths;
     private ISettingsStore? _settingsStore;
@@ -82,6 +94,22 @@ public partial class App : Application
             return;
         }
 
+        if (TryGetArgumentValue(e.Args, "--snapshot", out var pillSnapshot)
+            && string.Equals(pillSnapshot, "pill", StringComparison.OrdinalIgnoreCase))
+        {
+            var outputDirectory = TryGetArgumentValue(e.Args, "--output", out var configuredOutput)
+                ? configuredOutput
+                : Path.Combine(Path.GetTempPath(), "OpenDive-pill-snapshots");
+            var pill = _services!.GetRequiredService<PillWindow>();
+            var files = PillSnapshotRenderer.Render(pill, outputDirectory);
+            _logger?.LogInformation(
+                "Pill snapshots written to {OutputDirectory}: {Files}",
+                outputDirectory,
+                string.Join(", ", files));
+            Shutdown(0);
+            return;
+        }
+
         if (HasArgument(e.Args, "--overlay-demo"))
         {
             RunOverlayDemo();
@@ -109,6 +137,8 @@ public partial class App : Application
 
         _singleInstance.ActivationRequested += OnActivationRequested;
         StartShell();
+        _agentRuntime = _services!.GetRequiredService<AgentRuntimeService>();
+        _agentRuntime.UpdateSettings(_settings);
 
         if (HasArgument(e.Args, "--show-pill"))
         {
@@ -165,12 +195,36 @@ public partial class App : Application
         services.AddSingleton<OverlayService>();
         services.AddSingleton(sp => new GuideOverlayController(sp.GetRequiredService<OverlayService>()));
         services.AddSingleton<OverlayActionObserver>();
+        services.AddSingleton<IActionObserver>(sp => sp.GetRequiredService<OverlayActionObserver>());
         services.AddSingleton<OverlaySnapshotRenderer>();
         services.AddSingleton<ActionRiskClassifier>();
         services.AddSingleton<ISafetyPolicy, DefaultSafetyPolicy>();
         services.AddSingleton<IInputBackend, SendInputBackend>();
-        services.AddSingleton<IConfirmationService, WpfConfirmationService>();
+        services.AddSingleton<WpfConfirmationService>();
+        services.AddSingleton(sp => new ObservableConfirmationService(
+            sp.GetRequiredService<WpfConfirmationService>()));
+        services.AddSingleton<IConfirmationService>(sp => sp.GetRequiredService<ObservableConfirmationService>());
         services.AddSingleton<UserInputMonitor>();
+        services.AddSingleton<ExecutionController>();
+        services.AddSingleton<IExecutionControl>(sp => sp.GetRequiredService<ExecutionController>());
+        services.AddSingleton<IActionExecutor, ActionSequenceExecutor>();
+
+        services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromMinutes(5) });
+        services.AddSingleton<DpapiSecretStore>();
+        services.AddSingleton<ISecretStore>(sp => sp.GetRequiredService<DpapiSecretStore>());
+        services.AddSingleton<IProcessRunner, SystemProcessRunner>();
+        services.AddSingleton<ProviderFactory>();
+        services.AddSingleton<AgentDecisionParser>();
+        services.AddSingleton<UiContextFormatter>();
+        services.AddSingleton<AgentPromptBuilder>();
+        services.AddSingleton<IOutcomeVerifier, OutcomeVerifier>();
+        services.AddSingleton<FastCommandParser>();
+        services.AddSingleton<AppCatalog>();
+        services.AddSingleton<IProcessLauncher, ShellProcessLauncher>();
+        services.AddSingleton<IFastCommandHandler, FastCommandHandler>();
+        services.AddSingleton<IAgentObservationSource, AgentObservationSource>();
+        services.AddSingleton<AgentRuntimeService>();
+
         services.AddTransient<TestbenchWindow>();
         services.AddSingleton<PillViewModel>();
         services.AddSingleton<PillWindow>();
@@ -493,7 +547,17 @@ public partial class App : Application
             return;
         }
 
-        _settingsWindow = new SettingsWindow(_paths, _settings);
+        _settingsWindow = new SettingsWindow(
+            _paths,
+            _settings,
+            _services!.GetRequiredService<ISettingsStore>(),
+            _services!.GetRequiredService<ISecretStore>(),
+            _services!.GetRequiredService<ProviderFactory>());
+        _settingsWindow.SettingsSaved += (_, updated) =>
+        {
+            _settings = updated;
+            _agentRuntime?.UpdateSettings(updated);
+        };
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         _settingsWindow.Show();
     }
@@ -519,8 +583,9 @@ public partial class App : Application
         _isShuttingDown = true;
         _hotkeyService?.Dispose();
         _hotkeyService = null;
-        _trayIcon?.Dispose();
-        _trayIcon = null;
+        _agentRuntime?.Dispose();
+        _agentRuntime = null;
+        _trayIcon?.Dispose();        _trayIcon = null;
         _pillWindow?.PrepareForShutdown();
         _pillWindow?.Close();
         _pillWindow = null;

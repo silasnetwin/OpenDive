@@ -63,4 +63,20 @@ public sealed class ExecutionControllerTests
 
         Assert.False(controller.IsPaused);
     }
+
+    [Fact]
+    public async Task Reset_StartsAFreshEmergencyScope()
+    {
+        using var controller = new ExecutionController();
+        controller.EmergencyStop("stop");
+        Assert.True(controller.EmergencyToken.IsCancellationRequested);
+
+        controller.Reset();
+
+        Assert.False(controller.EmergencyToken.IsCancellationRequested);
+        controller.Pause("new session");
+        var wait = controller.WaitWhilePausedAsync();
+        controller.Resume();
+        await wait;
+    }
 }

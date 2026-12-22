@@ -8,7 +8,7 @@ Jede Phase endet mit einem kompilierbaren, testbaren Stand und einem Commit.
 | 2 | High-Speed Screen Capture (DXGI) + UI-Automation-Parser + Observation | **umgesetzt** |
 | 3 | Input-Engine (`SendInput`), Safety-Gates, `Esc Esc`-Kill-Switch | **umgesetzt** |
 | 4 | Transparentes Multi-Monitor-Annotations-Overlay | **umgesetzt** |
-| 5 | LLM-Vision-Agent-Loop, Ollama + Cloud-Provider, DPAPI-Secrets | geplant |
+| 5 | LLM-Vision-Agent-Loop, Ollama + Cloud-Provider, DPAPI-Secrets | **umgesetzt** |
 | 6 | Lokale Voice-Steuerung: Whisper, VAD, Barge-In | geplant |
 | 7 | Settings-UI, Custom Instructions, Testhärtung, CI/CD, Installer | geplant |
 
@@ -73,11 +73,20 @@ Details: [OVERLAY.md](OVERLAY.md).
 
 ## Phase 5 – Agent
 
-- Provider-Abstraktion für Ollama, OpenAI, Anthropic, Gemini, OpenRouter und Custom
-- DPAPI-Secret-Store
-- strukturiertes Aktionsschema und Validator
-- Agent-Loop mit Verifikation, Stuck-Detection und History-Kompression
-- Prompt-Injection-Defenses und Cloud-Redaction
+Erreicht:
+
+- Provider-Abstraktion für Ollama (inkl. `/api/tags`-Discovery), OpenAI, Anthropic, Gemini, OpenRouter, Custom OpenAI-kompatibel und Codex CLI
+- DPAPI-Secret-Store (`secrets.dat`) und Provider-Konfiguration in den Einstellungen
+- strukturiertes Aktionsschema mit Validator; unbekannte Ziel-IDs und ungültige Aktionen werden abgelehnt
+- Agent-Loop mit Aktionsbündeln, Ziel-Revalidierung, Verifier-Gate vor `done`, Stuck-Detection, Multi-Step-Kontext und History-Fensterung
+- Zero-LLM Fast Path für eindeutige App-Starts, Scrollen, Tasten und Fensteraktionen
+- Prompt-Injection-Defenses (delimitierte Untrusted-Daten) und Cloud-Redaction für geheimnisähnliche UIA-Werte
+- Local-First-Privacy-Gate: Cloud-Screenshots nur nach expliziter Zustimmung
+- Eingabe-Hook-Integration: Pause bei Nutzereingabe, Doppel-Esc-Not-Aus
+- Floating Pill im Liquid-Glass-Stil, verdrahtet mit Zieleingabe, Companion Modes, Status und Bestätigungs-Gate
+- Snapshot-Modus `--snapshot pill`
+
+Details: [AGENT.md](AGENT.md).
 
 ## Phase 6 – Voice
 

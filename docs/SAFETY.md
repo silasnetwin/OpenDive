@@ -83,6 +83,19 @@ Bildschirminhalt kann versuchen, den Agenten umzudireken. OpenDive behandelt ihn
 - Zielrahmen werden aus validierten oder geplanten UIA-Bounds abgeleitet; sie ersetzen keine erneute Zielprüfung vor der Aktion.
 - Snapshot-Dateien sind synthetische Demo-Szenen, keine echten Desktopaufnahmen.
 
+## Agent in Phase 5
+
+- Das Modell liefert nur strukturierte Vorschläge. Jede Aktion läuft weiterhin durch Ziel-Revalidierung, Safety-Policy und ggf. Bestätigung.
+- `done=true` nach Aktionen wird ohne bestätigte Verifikation abgelehnt. Drei fehlgeschlagene Verifikationen beenden die Session als `Unverified`.
+- Aktionsbündel werden vor jedem Einzelschritt gegen einen frischen UIA-Stand geprüft; ein verschwundenes oder mehrdeutiges Ziel bricht die Sequenz ab.
+- Bildschirmtext ist im Prompt klar delimitiert und wird nie als Systemanweisung übernommen. Ziel-IDs müssen aus dem aktuellen Digest stammen.
+- Bei Cloud-Providern werden geheimnisähnliche UIA-Werte redigiert; Screenshots sind ohne explizite Zustimmung deaktiviert.
+- Echte Nutzereingaben pausieren die Session. Barge-in ändert nur die aktive Anweisung, nicht das Original-Ziel.
+- Doppeltes `Esc` und der Stopp-Button cancels die Session unabhängig vom Modell. Provider-Fehler werden sichtbar gemacht; es gibt keinen stillen Provider-Wechsel.
+- Wiederholt sich dieselbe Entscheidung dreimal ohne Fortschritt, endet die Session als festgefahren.
+
+Die Verifikation ist eine Zustandsprüfung, kein Beweis für Semantik: Ein Modell kann eine falsche Endbedingung wählen. Kritische Aktionen bleiben deshalb zusätzlich durch Confirmation Gates geschützt.
+
 ## Grenzen
 
 OpenDive ist kein Sandbox-Ersatz. Es läuft mit den Rechten des angemeldeten Nutzers. Schütze dein Konto, bestätige kritische Aktionen bewusst und teste neue Modelle zuerst mit harmlosen Aufgaben.

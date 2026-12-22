@@ -63,6 +63,18 @@ Die Architektur ist bewusst lokal-first. Externe Provider sind austauschbare Ada
 - **Lifecycle:** `OverlayService` synchronisiert Fenster mit dem Monitor-Layout, prüft den Secure Desktop und versteckt sich bei UAC/Lock.
 - **Keine Interaktion:** Das Overlay ist reine Anzeige. Bestätigungen bleiben in der Pill bzw. im Confirmation-Window.
 
+## Agent (Phase 5)
+
+- **Provider:** `IVisionLanguageProvider` ist die einzige Modell-Schnittstelle. Adapter für Ollama, OpenAI-kompatible Endpoints, Anthropic, Gemini und die Codex CLI übersetzen denselben `ProviderRequest` in ihre jeweiligen Payloads. Bilder werden nur an den letzten User-Turn angehängt.
+- **Secrets:** `DpapiSecretStore` verschlüsselt API-Keys mit DPAPI (CurrentUser) in `secrets.dat`. Der Store ist die einzige Quelle für Keys; Settings enthalten keine Secrets.
+- **Loop:** `AgentLoop` hält eine Session über viele Turns. Ein Turn ist Beobachten → Prompt bauen → Modell → Decision parsen → Sequenz ausführen → verifizieren. `done=true` nach Aktionen wird ohne bestätigte Verifikation abgelehnt.
+- **Kontext:** `AgentContext` speichert Original-Ziel, aktive Anweisung, Memory und abgeschlossene Schritte. Das Prompt-Fenster zeigt die letzten acht Schritte; Memory ist begrenzt und case-insensitiv.
+- **Entscheidungen:** Der Parser akzeptiert nur das dokumentierte JSON-Schema. Ziel-IDs müssen im aktuellen UIA-Digest existieren; Aktionen werden über `AutomationAction.Validate` geprüft.
+- **Verifikation:** `OutcomeVerifier` prüft UIA-Diff, Fensterwechsel, Elementwert, neu erschienenen Text, Monitor-Diff oder abgeschlossene Sequenz. Der Loop pollt bis zum Timeout und beendet nach drei Fehlschlägen als `Unverified`.
+- **Fast Path:** Eindeutige lokale Befehle werden ohne Modell ausgeführt. Mehrdeutige App-Namen werden zurückgefragt, unbekannte Befehle fallen an das Modell.
+- **Privacy-Gate:** Bei nicht-lokalen Providern werden Screenshots nur mit `AllowCloudScreenshots` gesendet und geheimnisähnliche UIA-Werte vorher redigiert.
+- **Runtime:** `AgentRuntimeService` in `OpenDive.App` startet genau eine Session, verbindet Statusereignisse mit der Pill, schaltet die Input-Hooks scharf und setzt bei Pause/Stopp die `ExecutionController`-Zustände.
+
 ## Threading
 
 - **UI-Thread (STA):** WPF-Fenster, Commands, Overlay-Erzeugung, Bestätigungsdialoge.
@@ -90,7 +102,7 @@ Gemeinsame Regel: kein blockierender Aufruf auf dem UI-Thread, keine unbegrenzte
 `%LOCALAPPDATA%\OpenDive\`:
 
 - `settings.json` – versioniert, ohne Secrets
-- `secrets.dat` – DPAPI-geschützte Keys (ab Phase 5)
+- `secrets.dat` – DPAPI-geschützte Provider-Keys (Phase 5)
 - `logs\` – rotierte, redigierte Logs
 - `models\` – lokale Whisper-/VAD-Modelle (nicht im Repo)
 - `cache\`, optional `sessions\`

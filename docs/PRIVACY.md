@@ -14,7 +14,7 @@ OpenDive ist lokal-first:
 | Pfad | Inhalt | Schutz |
 |---|---|---|
 | `%LOCALAPPDATA%\OpenDive\settings.json` | nicht-geheime Einstellungen | Nutzerprofil-ACL |
-| `%LOCALAPPDATA%\OpenDive\secrets.dat` | API-Keys (ab Phase 5) | DPAPI CurrentUser + restriktive ACL |
+| `%LOCALAPPDATA%\OpenDive\secrets.dat` | API-Keys | DPAPI CurrentUser + Nutzerprofil-ACL |
 | `%LOCALAPPDATA%\OpenDive\logs\` | rotierte Logs | redigiert, keine Secrets/Screenshots/Audio |
 | `%LOCALAPPDATA%\OpenDive\models\` | lokale Modelle | nicht im Repo |
 
@@ -29,13 +29,13 @@ OpenDive ist lokal-first:
 
 Wenn ein Cloud-Provider aktiv ist, können Screenshot und UIA-Text das Gerät verlassen. Deshalb:
 
-- sichtbarer Cloud-Indikator,
-- Zustimmung vor der ersten Cloud-Anfrage einer Session,
-- Passwortfelder und sensible Regionen werden maskiert,
-- Passwortwerte werden nie erhoben,
-- Nutzer entscheidet, ob nur das aktive Fenster oder alle Monitore gesendet werden.
+- sichtbarer Provider-Name in der Pill,
+- Cloud-Screenshots nur nach explizit aktivierter Einstellung (`AllowCloudScreenshots`, Standard aus),
+- bei nicht-lokalen Providern werden geheimnisähnliche UIA-Werte vor dem Versand redigiert,
+- Passwortfelder und ihre Werte werden nie erhoben,
+- das aktive Fenster ist die Standard-Beobachtung; alle Monitore sind ein bewusster Diagnose-Schritt.
 
-Welche Daten ein Cloud-Anbieter verarbeitet, bestimmen dessen Bedingungen. OpenDive dokumentiert die Weiterleitung, nicht die Datenhaltung des Anbieters.
+Der UIA-Text kann auch ohne Screenshot sensible Inhalte des aktiven Fensters enthalten. Wer einen Cloud-Provider konfiguriert, entscheidet sich bewusst dafür, diesen Kontext an den Anbieter zu senden. Welche Daten ein Cloud-Anbieter verarbeitet, bestimmen dessen Bedingungen. OpenDive dokumentiert die Weiterleitung, nicht die Datenhaltung des Anbieters.
 
 ## Löschen
 
@@ -45,6 +45,8 @@ Einstellungen, Logs, Modelle und optionale Session-Historie liegen unter dem App
 
 Audio wird nur während einer aktiven Voice-Session erfasst. Lokale Verarbeitung ist der Default. Audio wird nicht aufbewahrt, außer der Nutzer aktiviert später ein Debug-Feature.
 
-## Aktueller Stand (Phase 4)
+## Aktueller Stand (Phase 5)
 
-Settings und Logs werden lokal geschrieben. Screen Capture und UI Automation lesen den Desktop nur im Speicher. Screenshots werden ausschließlich dann auf Platte geschrieben, wenn der Diagnose-Modus bewusst aufgerufen wird (`--diagnostics observation`); diese Dateien sind als sensibel zu behandeln. Das Overlay zeigt nur Annotationen und ist klickdurchlässig; Overlay-Snapshots (`--snapshot overlay`) enthalten synthetische Demo-Szenen statt echter Desktopaufnahmen. Die Automation-Testbench (`--testbench`) führt Eingaben nur auf ausdrücklichen Klick aus und speichert weder getippte Texte noch Screenshots in Logs. Es gibt noch keine Cloud-Keys, keinen Cloud-Upload und keine Audioerfassung.
+Settings und Logs werden lokal geschrieben. Screen Capture und UI Automation lesen den Desktop nur im Speicher. Screenshots werden ausschließlich dann auf Platte geschrieben, wenn der Diagnose-Modus bewusst aufgerufen wird (`--diagnostics observation`); diese Dateien sind als sensibel zu behandeln. Das Overlay zeigt nur Annotationen und ist klickdurchlässig; Overlay-Snapshots (`--snapshot overlay`) enthalten synthetische Demo-Szenen statt echter Desktopaufnahmen.
+
+API-Keys liegen DPAPI-geschützt in `secrets.dat` und sind an das Windows-Benutzerkonto gebunden. Der Agent sendet Beobachtungen nur an den konfigurierten Provider: lokal an Ollama bzw. einen lokalen OpenAI-kompatiblen Endpoint, oder – nach bewusster Einrichtung – an einen Cloud-Anbieter. Screenshots an Cloud-Provider sind standardmäßig deaktiviert. Die Automation-Testbench (`--testbench`) führt Eingaben nur auf ausdrücklichen Klick aus und speichert weder getippte Texte noch Screenshots in Logs. Audio wird noch nicht erfasst.

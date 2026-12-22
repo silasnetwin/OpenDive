@@ -5,7 +5,7 @@ namespace OpenDive.Automation.Execution;
 public sealed class ExecutionController : IExecutionControl, IDisposable
 {
     private readonly object _gate = new();
-    private readonly CancellationTokenSource _emergency = new();
+    private CancellationTokenSource _emergency = new();
     private TaskCompletionSource _resume = CompletedSource();
     private bool _isPaused;
     private string? _pauseReason;
@@ -125,6 +125,23 @@ public sealed class ExecutionController : IExecutionControl, IDisposable
             cancellationToken,
             _emergency.Token);
         await wait.WaitAsync(linked.Token).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Prepares the controller for a new session. Only call this when no previous
+    /// execution is still running.
+    /// </summary>
+    public void Reset()
+    {
+        lock (_gate)
+        {
+            _emergency.Dispose();
+            _emergency = new CancellationTokenSource();
+            _resume = CompletedSource();
+            _isPaused = false;
+            _pauseReason = null;
+            _emergencyReason = null;
+        }
     }
 
     public void Dispose()

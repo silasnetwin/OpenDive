@@ -1,8 +1,14 @@
 using System.IO;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using OpenDive.Agent.Providers;
+using OpenDive.Agent.Secrets;
 using OpenDive.App.Services;
+using OpenDive.App.ViewModels;
 using OpenDive.App.Views;
+using OpenDive.Automation.Input;
+using OpenDive.Core.Agent;
+using OpenDive.Core.Automation;
 using OpenDive.Core.Display;
 using OpenDive.Core.Hotkeys;
 using OpenDive.Core.Privacy;
@@ -26,15 +32,71 @@ internal static class AppSelfTest
 
         var checks = new (string Name, Func<Task> Run)[]
         {
-            ("Window composition", () =>
+            ("Input hooks", () =>
+            {
+                _ = services.GetRequiredService<UserInputMonitor>();
+                return Task.CompletedTask;
+            }),
+            ("Overlay observer", () =>
+            {
+                _ = services.GetRequiredService<IActionObserver>();
+                return Task.CompletedTask;
+            }),
+            ("Input backend", () =>
+            {
+                _ = services.GetRequiredService<IInputBackend>();
+                return Task.CompletedTask;
+            }),
+            ("UIA service", () =>
+            {
+                _ = services.GetRequiredService<OpenDive.Core.Perception.IUiAutomationService>();
+                return Task.CompletedTask;
+            }),
+            ("Confirmation service", () =>
+            {
+                _ = services.GetRequiredService<IConfirmationService>();
+                return Task.CompletedTask;
+            }),
+            ("Execution controller", () =>
+            {
+                _ = services.GetRequiredService<IExecutionControl>();
+                return Task.CompletedTask;
+            }),
+            ("Action executor", () =>
+            {
+                _ = services.GetRequiredService<IActionExecutor>();
+                return Task.CompletedTask;
+            }),
+            ("Agent runtime", () =>
+            {
+                _ = services.GetRequiredService<AgentRuntimeService>();
+                return Task.CompletedTask;
+            }),
+            ("Pill view model", () =>
+            {
+                _ = services.GetRequiredService<PillViewModel>();
+                return Task.CompletedTask;
+            }),
+            ("Pill window", () =>
             {
                 var pill = services.GetRequiredService<PillWindow>();
-                _ = services.GetRequiredService<PillPositioner>();
-                var settingsWindow = new SettingsWindow(
-                    services.GetRequiredService<AppPaths>(),
-                    settings);
                 pill.PrepareForShutdown();
                 pill.Close();
+                return Task.CompletedTask;
+            }),
+            ("Pill positioner", () =>
+            {
+                _ = services.GetRequiredService<PillPositioner>();
+                return Task.CompletedTask;
+            }),
+            ("Settings window", () =>
+            {
+                var settingsWindow = new SettingsWindow(
+                    services.GetRequiredService<AppPaths>(),
+                    settings,
+                    services.GetRequiredService<ISettingsStore>(),
+                    services.GetRequiredService<ISecretStore>(),
+                    services.GetRequiredService<ProviderFactory>());
                 settingsWindow.Close();
                 return Task.CompletedTask;
             }),
@@ -113,10 +175,49 @@ internal static class AppSelfTest
 
                 return Task.CompletedTask;
             }),
+            ("Secret store roundtrip", async () =>
+            {
+                var temporaryRoot = Path.Combine(Path.GetTempPath(), $"OpenDive-secrets-{Guid.NewGuid():N}");
+                try
+                {
+                    using var store = new DpapiSecretStore(new AppPaths(temporaryRoot));
+                    await store.SetAsync("self-test", "geheimer-wert").ConfigureAwait(false);
+                    var value = await store.GetAsync("self-test").ConfigureAwait(false);
+                    if (value != "geheimer-wert")
+                    {
+                        throw new InvalidOperationException("The secret did not roundtrip.");
+                    }
+
+                    await store.DeleteAsync("self-test").ConfigureAwait(false);
+                    if (await store.GetAsync("self-test").ConfigureAwait(false) is not null)
+                    {
+                        throw new InvalidOperationException("The secret was not deleted.");
+                    }
+                }
+                finally
+                {
+                    if (Directory.Exists(temporaryRoot))
+                    {
+                        Directory.Delete(temporaryRoot, recursive: true);
+                    }
+                }
+            }),
+            ("Agent composition", () =>
+            {
+                var runtime = services.GetRequiredService<AgentRuntimeService>();
+                if (string.IsNullOrWhiteSpace(runtime.ProviderText))
+                {
+                    throw new InvalidOperationException("The agent runtime has no provider description.");
+                }
+
+                return Task.CompletedTask;
+            }),
         };
 
         var lines = new List<string>();
         var failed = false;
+        var reportPath = Path.Combine(Path.GetTempPath(), "OpenDive-self-test.txt");
+        File.WriteAllText(reportPath, string.Empty);
         foreach (var check in checks)
         {
             try
@@ -129,10 +230,12 @@ internal static class AppSelfTest
                 failed = true;
                 lines.Add($"FAIL {check.Name}: {exception.GetType().Name}: {exception.Message}");
             }
+
+            // Written after every check so a hang points at the check that never finished.
+            // The write stays synchronous so window checks keep running on the STA thread.
+            File.WriteAllLines(reportPath, lines);
         }
 
-        var reportPath = Path.Combine(Path.GetTempPath(), "OpenDive-self-test.txt");
-        await File.WriteAllLinesAsync(reportPath, lines).ConfigureAwait(false);
         return failed ? 1 : 0;
     }
 }

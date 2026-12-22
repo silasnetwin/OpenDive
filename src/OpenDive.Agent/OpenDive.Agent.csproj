@@ -1,6 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\OpenDive.Core\OpenDive.Core.csproj" />
     <ProjectReference Include="..\OpenDive.Platform\OpenDive.Platform.csproj" />
   </ItemGroup>

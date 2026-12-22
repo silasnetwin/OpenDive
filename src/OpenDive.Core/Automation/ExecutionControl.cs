@@ -24,5 +24,11 @@ public interface IExecutionControl
 
     void EmergencyStop(string reason);
 
+    /// <summary>
+    /// Clears pause and emergency state for a new session. Only call this when no
+    /// previous execution is still running.
+    /// </summary>
+    void Reset();
+
     Task WaitWhilePausedAsync(CancellationToken cancellationToken = default);
 }
