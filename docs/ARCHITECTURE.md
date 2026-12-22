@@ -32,6 +32,23 @@ Die Architektur ist bewusst lokal-first. Externe Provider sind austauschbare Ada
 - **Observation:** kombiniert UIA-Baum, Monitorbilder, Cursorposition, Monitor-Metadaten und Warnungen. Bilder werden skalierbar als PNG/JPEG kodiert.
 - **Diagnose:** `--diagnostics observation --output <dir>` schreibt Metadaten-JSON, UIA-JSON/-Text und PNGs. Die Dateien enthalten Bildschirminhalt und sind sensibel.
 
+## Automation und Safety (Phase 3)
+
+- **Action-Sequenzen:** Ein Modell-Turn kann mehrere zusammengehörige Schritte liefern. Der Executor arbeitet sie ohne Screenshot-Roundtrip ab.
+- **Ziel-Revalidierung:** Vor jedem Schritt mit UIA-Ziel wird das gespeicherte Element gegen einen frischen Snapshot aufgelöst. Alte Koordinaten werden nie blind wiederverwendet; `Missing`, `Ambiguous` oder `InvalidWindow` brechen die Sequenz ab.
+- **Semantische Aktionen:** Focus, Invoke, SetValue, Toggle und Select laufen über UIA. Physische Klicks sind Fallback bzw. Drive-Mode-Aktion.
+- **Companion Modes:**
+  - `Drive`: volle Eingabe mit Safety-Gates.
+  - `DryRun`: validieren und simulieren, keine Eingabe.
+  - `Background`: nur UIA auf ein Ziel-Fenster, kein Fokusdiebstahl, keine physische Eingabe.
+  - `Guide`: nur Annotations-/Hinweis-Events, keine Eingabe.
+- **Input:** `SendInput` markiert jedes Event über `dwExtraInfo`. Mauspfade sind eased und optional gekrümmt; Profile steuern nur die Bewegung, nie die Safety.
+- **Hooks:** Low-Level-Keyboard-/Mouse-Hooks laufen auf einem eigenen Message-Loop. Nur OpenDive-markierte Events werden ignoriert; alles andere zählt als Nutzereingabe.
+- **Pause/Kill:** `ExecutionController` stellt Pause, Resume und Emergency-Stop bereit. Doppeltes Esc, Stopp-Button oder künftige globale Not-Aus-Hotkeys canceln die Session.
+- **Bestätigung:** Kritische Aktionen öffnen einen modalen, default-deny-Dialog mit Risiko, Ziel und 30-Sekunden-Limit.
+- **Settle-Grenze:** `SendInput` queued Events nur. Zwischen abhängigen Schritten gibt es ein konfigurierbares Intervall, damit die Ziel-App die Eingaben verarbeitet.
+- **Testbench:** `--testbench` demonstriert Drive, Dry Run, Background und Guide mit Sandbox-Textfeld, Zähler, Pause, Resume und Not-Aus.
+
 ## Threading
 
 - **UI-Thread (STA):** WPF-Fenster, Commands, Overlay-Erzeugung, Bestätigungsdialoge.

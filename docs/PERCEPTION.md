@@ -43,6 +43,15 @@ Phase 2 stellt die Wahrnehmungsschicht bereit: Bildschirm, Accessibility-Baum un
 - Offscreen-Elemente werden mit Teilbaum übersprungen; Elemente ohne Fläche dienen weiter als Brücke zu Kindern.
 - Ein blockierender COM-Aufruf in einer fremden App kann nicht hart abgebrochen werden. Deshalb: kurze Deadline, Teilbaum, degradierter Zustand, dokumentierte Grenze.
 
+## Ziel-Fenster und Revalidierung
+
+`UiCaptureOptions.WindowHandle` erlaubt es, einen bestimmten Top-Level-Handle statt des Vordergrundfensters zu erfassen. `UiTreeSnapshot` trennt deshalb:
+
+- `ForegroundWindowHandle`: was der Nutzer tatsächlich im Vordergrund hat,
+- `RootWindowHandle`: das Fenster, dessen UIA-Baum erfasst wurde.
+
+`UiAutomationTargetValidator` cached einen Baum für wenige hundert Millisekunden und löst ein `TrackedTarget` davor und während Action-Sequenzen erneut auf. Bei `Missing`, `Ambiguous` oder einem falschen Root-Fenster wird die Sequenz abgebrochen.
+
 ## Privacy
 
 - Passwortfelder: `IsPassword` → kein Value-Zugriff, Ausgabe `null`.

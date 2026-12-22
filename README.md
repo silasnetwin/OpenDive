@@ -4,7 +4,7 @@ Lokaler, quelloffener Computer-Use-Agent für Windows 11 – als funktionaler, e
 
 OpenDive kombiniert Bildschirmwahrnehmung, Windows UI Automation, präzise Eingaben, ein transparentes Overlay und eine Safety-Schicht, die auch bei Modellfehlern nicht umgangen werden kann. Standardmäßig läuft alles lokal; Cloud-Modelle sind optional und müssen bewusst konfiguriert werden.
 
-> **Status: Phase 2 – Perception.** Tray-App, Floating Pill, Hotkey, Single-Instance, Settings und Monitor-/DPI-Geometrie sind umgesetzt. Zusätzlich stehen DXGI-Screen-Capture mit GDI-Fallback, UI-Automation-Parsing und kombinierte Screen-Observations bereit. Agent, Voice und Overlay folgen in den nächsten Phasen.
+> **Status: Phase 3 – Automation & Safety.** Tray-App, Pill, Hotkey, Perception sowie die Action-Engine mit Ziel-Revalidierung, Safety-Gates, Companion Modes, Nutzereingabe-Pause und `Esc Esc`-Kill-Switch sind umgesetzt. Agent, Voice und Overlay folgen in den nächsten Phasen.
 
 ## Anforderungen
 
@@ -37,6 +37,12 @@ dotnet run --project src/OpenDive.App -c Release -- --diagnostics observation --
 ```
 
 Der Ordner enthält `observation.json`, `uia.json`, `uia.txt` und pro Monitor ein PNG. **Diese Dateien enthalten Bildschirminhalt und sind entsprechend sensibel zu behandeln.**
+
+Die Automation-Testbench für SendInput, Safety-Gates, Companion Modes und Kill-Switch:
+
+```powershell
+dotnet run --project src/OpenDive.App -c Release -- --testbench
+```
 
 ## Datenschutz und Datenablage
 
@@ -75,11 +81,13 @@ scripts/                Build, Test, Icon-Erzeugung
 |---|---|
 | 1 | Fundament, Tray, Pill, Hotkey, Settings, Single-Instance |
 | 2 | High-Speed Screen Capture und UI-Automation-Parser – **umgesetzt** |
-| 3 | Input-Engine, Safety-Gates, `Esc Esc`-Kill-Switch |
+| 3 | Input-Engine, Safety-Gates, `Esc Esc`-Kill-Switch – **umgesetzt** |
 | 4 | Transparentes Multi-Monitor-Annotations-Overlay |
 | 5 | LLM-Vision-Agent-Loop, Ollama und Cloud-Provider, DPAPI |
 | 6 | Lokale Voice-Steuerung, VAD, Whisper, Live-Interrupts |
 | 7 | Settings-UI, Custom Instructions, Tests, CI/CD, Installer |
+
+Die erweiterte 1.x-Spezifikation mit Companion Modes, Action-Sequenzen, Verifikation und Provider-Ideen steht in [docs/FEATURE-SPEC-AND-ROADMAP.md](docs/FEATURE-SPEC-AND-ROADMAP.md).
 
 ## Lizenz
 

@@ -70,10 +70,10 @@
             <StackPanel>
                 <Border Style="{StaticResource CardStyle}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Phase 1 – Grundgerüst" />
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Phase 3 – Automation &amp; Safety" />
                         <TextBlock Margin="0,6,0,0"
                                    Style="{StaticResource MutedTextStyle}"
-                                   Text="Tray-App, Floating Pill, globaler Hotkey, Single-Instance, Einstellungs-Persistenz und Monitor-Geometrie sind vorbereitet. Modell-, Voice- und Safety-Funktionen folgen in den nächsten Phasen." />
+                                   Text="Tray-App, Pill, Perception, Action-Sequenzen, Ziel-Revalidierung, Companion Modes, Safety-Gates und Kill-Switch sind vorbereitet. Modell-, Voice- und Overlay-Funktionen folgen in den nächsten Phasen." />
                     </StackPanel>
                 </Border>
 
@@ -128,7 +128,7 @@
                         </Grid>
                         <TextBlock Margin="0,8,0,0"
                                    Style="{StaticResource MutedTextStyle}"
-                                   Text="Esc blendet die Pill aus. Doppeltes Esc wird in Phase 3 zum globalen Not-Aus." />
+                                   Text="Esc blendet die Pill aus. In aktiven Automation-Sessions löst doppeltes Esc den Not-Aus aus." />
                     </StackPanel>
                 </Border>
 
@@ -137,7 +137,7 @@
                         <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Als Nächstes" />
                         <TextBlock Margin="0,8,0,0"
                                    Style="{StaticResource MutedTextStyle}"
-                                   Text="Phase 2: Screen Capture + UI Automation  ·  Phase 3: Input &amp; Safety  ·  Phase 4: Overlay  ·  Phase 5: Agent &amp; Provider  ·  Phase 6: Voice  ·  Phase 7: Release" />
+                                   Text="Phase 4: Overlay  ·  Phase 5: Agent &amp; Provider  ·  Phase 6: Voice  ·  Phase 7: Release" />
                     </StackPanel>
                 </Border>
             </StackPanel>

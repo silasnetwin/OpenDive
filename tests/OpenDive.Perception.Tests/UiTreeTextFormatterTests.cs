@@ -71,6 +71,7 @@ public sealed class UiTreeTextFormatterTests
             42,
             "TestProcess",
             0x1234,
+            0x1234,
             [password, text],
             Truncated: true,
             TimedOut: true,

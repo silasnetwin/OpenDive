@@ -16,6 +16,7 @@ namespace OpenDive.Perception.UiAutomation;
 public sealed partial class FlaUiAutomationService : IUiAutomationService
 {
     private readonly BlockingCollection<IWorkItem> _queue = new();
+    private readonly Dictionary<string, AutomationElement> _lastElements = new(StringComparer.Ordinal);
     private readonly Thread _workerThread;
     private readonly ILogger<FlaUiAutomationService> _logger;
     private bool _disposed;
@@ -43,17 +44,80 @@ public sealed partial class FlaUiAutomationService : IUiAutomationService
             cancellationToken);
     }
 
+    public Task<UiActionResult> PerformAsync(
+        UiActionRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        return InvokeAsync(automation => PerformCore(automation, request), cancellationToken);
+    }
+
+    private UiActionResult PerformCore(UIA3Automation automation, UiActionRequest request)
+    {
+        _ = automation;
+        if (!_lastElements.TryGetValue(request.RuntimeId, out var element))
+        {
+            return new UiActionResult(false, "Target is not part of the latest UI snapshot.");
+        }
+
+        try
+        {
+            switch (request.Kind)
+            {
+                case UiActionKind.Focus:
+                    element.Focus();
+                    break;
+                case UiActionKind.Invoke:
+                    var invoke = element.Patterns.Invoke.PatternOrDefault
+                        ?? throw new InvalidOperationException("The target does not support Invoke.");
+                    invoke.Invoke();
+                    break;
+                case UiActionKind.SetValue:
+                    var value = element.Patterns.Value.PatternOrDefault
+                        ?? throw new InvalidOperationException("The target does not support Value.");
+                    value.SetValue(request.Value ?? string.Empty);
+                    break;
+                case UiActionKind.Toggle:
+                    var toggle = element.Patterns.Toggle.PatternOrDefault
+                        ?? throw new InvalidOperationException("The target does not support Toggle.");
+                    toggle.Toggle();
+                    break;
+                case UiActionKind.Select:
+                    var selection = element.Patterns.SelectionItem.PatternOrDefault
+                        ?? throw new InvalidOperationException("The target does not support SelectionItem.");
+                    selection.Select();
+                    break;
+                default:
+                    return new UiActionResult(false, $"Unsupported UI action '{request.Kind}'.");
+            }
+
+            return new UiActionResult(true, $"UI action '{request.Kind}' completed.");
+        }
+        catch (Exception exception)
+        {
+            _logger.LogDebug(exception, "UI action {Action} failed.", request.Kind);
+            return new UiActionResult(false, exception.Message);
+        }
+    }
+
     private UiTreeSnapshot CaptureCore(
         UIA3Automation automation,
         UiCaptureOptions options,
         CancellationToken cancellationToken)
     {
+        _lastElements.Clear();
         var stopwatch = Stopwatch.StartNew();
         var elements = new List<UiElementSnapshot>();
         var truncated = false;
         var timedOut = false;
         var hadErrors = false;
         var foregroundWindow = GetForegroundWindow();
+        var rootWindow = options.WindowHandle is > 0
+            ? new IntPtr(options.WindowHandle.Value)
+            : options.ForegroundWindowOnly
+                ? foregroundWindow
+                : IntPtr.Zero;
         string? windowTitle = null;
         var rootProcessId = 0;
         string? processName = null;
@@ -61,8 +125,8 @@ public sealed partial class FlaUiAutomationService : IUiAutomationService
         AutomationElement root;
         try
         {
-            root = options.ForegroundWindowOnly && foregroundWindow != IntPtr.Zero
-                ? automation.FromHandle(foregroundWindow)
+            root = rootWindow != IntPtr.Zero
+                ? automation.FromHandle(rootWindow)
                 : automation.GetDesktop();
             windowTitle = root.Name;
             rootProcessId = root.FrameworkAutomationElement.ProcessId.ValueOrDefault;
@@ -77,6 +141,7 @@ public sealed partial class FlaUiAutomationService : IUiAutomationService
                 0,
                 null,
                 foregroundWindow.ToInt64(),
+                rootWindow.ToInt64(),
                 [],
                 Truncated: false,
                 TimedOut: false,
@@ -123,6 +188,12 @@ public sealed partial class FlaUiAutomationService : IUiAutomationService
                     elementId = $"e{nextId++:D4}";
                     var frameworkElement = element.FrameworkAutomationElement;
                     var isPassword = frameworkElement.IsPassword.ValueOrDefault;
+                    var runtimeId = FormatRuntimeId(frameworkElement.RuntimeId.ValueOrDefault);
+                    if (runtimeId is not null)
+                    {
+                        _lastElements[runtimeId] = element;
+                    }
+
                     elements.Add(new UiElementSnapshot(
                         elementId,
                         parentId,
@@ -138,7 +209,7 @@ public sealed partial class FlaUiAutomationService : IUiAutomationService
                         TryGetPatterns(element),
                         frameworkElement.ProcessId.ValueOrDefault,
                         frameworkElement.NativeWindowHandle.ValueOrDefault.ToInt64(),
-                        FormatRuntimeId(frameworkElement.RuntimeId.ValueOrDefault)));
+                        runtimeId));
                 }
             }
             catch (Exception exception)
@@ -187,6 +258,7 @@ public sealed partial class FlaUiAutomationService : IUiAutomationService
             rootProcessId,
             processName,
             foregroundWindow.ToInt64(),
+            rootWindow.ToInt64(),
             elements,
             truncated,
             timedOut,

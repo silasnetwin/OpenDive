@@ -61,6 +61,19 @@ Bildschirminhalt kann versuchen, den Agenten umzudireken. OpenDive behandelt ihn
 - UIA-Ziele statt blindem Befolgen von Bildschirmtext,
 - Safety-Policy bleibt letzte Instanz.
 
+## Umsetzung in Phase 3
+
+- Jede Action-Sequenz validiert ihre Schritte und eindeutigen IDs vor dem Start.
+- Vor jedem UIA-Zielschritt läuft eine frische Zielauflösung. Verschwundene, mehrdeutige oder in einem anderen Fenster liegende Ziele blockieren den Schritt.
+- Die Safety-Policy wertet Modus, Aktion, Ziel und Risiko aus, bevor Input entsteht.
+- Bestätigungen sind default-deny, haben ein Zeitlimit und sind bei Emergency-Stop abbrechbar.
+- `SendInput`-Events tragen eine OpenDive-Markierung. Die Hooks ignorieren ausschließlich diese eigenen Events.
+- Nutzereingaben pausieren an der nächsten sicheren Grenze; Emergency-Stop cancelt auch eine aktive Pause.
+- Background Mode darf nur UIA-Aktionen ohne Fokuswechsel ausführen.
+- Dry Run und Guide führen keinerlei Eingaben aus.
+- Vor abhängigen Schritten wartet der Executor auf Input-Settle, damit queued Tastendrücke nicht mit dem nächsten UIA-Schritt kollidieren.
+- Die Doppel-Esc-Zeitlogik ist eine reine, getestete Komponente; die Hooks wurden interaktiv durch eine ausgelöste Pause verifiziert.
+
 ## Grenzen
 
 OpenDive ist kein Sandbox-Ersatz. Es läuft mit den Rechten des angemeldeten Nutzers. Schütze dein Konto, bestätige kritische Aktionen bewusst und teste neue Modelle zuerst mit harmlosen Aufgaben.

@@ -73,6 +73,7 @@ public sealed class ObservationService : IObservationService
                 0,
                 null,
                 0,
+                0,
                 [],
                 Truncated: false,
                 TimedOut: false,

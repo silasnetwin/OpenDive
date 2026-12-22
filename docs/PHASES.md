@@ -6,7 +6,7 @@ Jede Phase endet mit einem kompilierbaren, testbaren Stand und einem Commit.
 |---|---|---|
 | 1 | Solution, Repo, Tray-App, Floating Pill, Hotkey, Settings, Single-Instance | **umgesetzt** |
 | 2 | High-Speed Screen Capture (DXGI) + UI-Automation-Parser + Observation | **umgesetzt** |
-| 3 | Input-Engine (`SendInput`), Safety-Gates, `Esc Esc`-Kill-Switch | geplant |
+| 3 | Input-Engine (`SendInput`), Safety-Gates, `Esc Esc`-Kill-Switch | **umgesetzt** |
 | 4 | Transparentes Multi-Monitor-Annotations-Overlay | geplant |
 | 5 | LLM-Vision-Agent-Loop, Ollama + Cloud-Provider, DPAPI-Secrets | geplant |
 | 6 | Lokale Voice-Steuerung: Whisper, VAD, Barge-In | geplant |
@@ -40,12 +40,20 @@ Erreicht:
 
 ## Phase 3 – Automation und Safety
 
-- `SendInput` mit markierten Events
-- UIA-Aktionen und physischer Fallback
-- human-like Mausbewegung mit Geschwindigkeitsprofilen
-- Low-Level-Hooks und Pause bei echter Nutzereingabe
-- Risikoklassifizierung, Confirmation Gates, Kill-Switch
-- Testbench für interaktive Prüfungen
+Erreicht:
+
+- Action-Sequenzen mit mehreren Schritten pro Plan statt Screenshot-Pingpong
+- Ziel-Revalidierung vor jedem Schritt über `TargetResolver` und frische UIA-Snapshots
+- `SendInput` mit markierten Events und human-like Mauspfaden
+- semantische UIA-Aktionen (Focus, Invoke, SetValue, Toggle, Select)
+- Companion-Mode-Policy: Drive, Dry Run, Background, Guide
+- Low-Level-Hooks mit Pause bei echter Nutzereingabe
+- Doppel-Esc-Kill-Switch, Stopp-Button und testbare Zeitlogik
+- Risikoklassifizierung und Confirmation Gates mit Default Deny
+- Input-Settle-Grenzen gegen races zwischen SendInput und UIA
+- interaktive Testbench für Drive/Background/Safety
+
+Details: [AUTOMATION.md](AUTOMATION.md).
 
 ## Phase 4 – Overlay
 

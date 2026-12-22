@@ -10,6 +10,9 @@ using OpenDive.App.Logging;
 using OpenDive.App.Services;
 using OpenDive.App.ViewModels;
 using OpenDive.App.Views;
+using OpenDive.Automation.Input;
+using OpenDive.Automation.Safety;
+using OpenDive.Core.Automation;
 using OpenDive.Core.Display;
 using OpenDive.Core.Hotkeys;
 using OpenDive.Core.Perception;
@@ -77,6 +80,15 @@ public partial class App : Application
             return;
         }
 
+        if (HasArgument(e.Args, "--testbench"))
+        {
+            var testbench = _services!.GetRequiredService<TestbenchWindow>();
+            MainWindow = testbench;
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
+            testbench.Show();
+            return;
+        }
+
         _singleInstance.ActivationRequested += OnActivationRequested;
         StartShell();
 
@@ -126,8 +138,16 @@ public partial class App : Application
         services.AddSingleton<FrameBroker>();
         services.AddSingleton<IScreenCaptureService, DxgiScreenCaptureService>();
         services.AddSingleton<IUiAutomationService, FlaUiAutomationService>();
+        services.AddSingleton<ITargetValidator, UiAutomationTargetValidator>();
         services.AddSingleton<FrameImageEncoder>();
         services.AddSingleton<IObservationService, ObservationService>();
+        services.AddSingleton<ObservationStream>();
+        services.AddSingleton<ActionRiskClassifier>();
+        services.AddSingleton<ISafetyPolicy, DefaultSafetyPolicy>();
+        services.AddSingleton<IInputBackend, SendInputBackend>();
+        services.AddSingleton<IConfirmationService, WpfConfirmationService>();
+        services.AddSingleton<UserInputMonitor>();
+        services.AddTransient<TestbenchWindow>();
         services.AddSingleton<PillViewModel>();
         services.AddSingleton<PillWindow>();
         services.AddSingleton<PillPositioner>();

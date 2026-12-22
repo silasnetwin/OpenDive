@@ -45,6 +45,6 @@ Einstellungen, Logs, Modelle und optionale Session-Historie liegen unter dem App
 
 Audio wird nur während einer aktiven Voice-Session erfasst. Lokale Verarbeitung ist der Default. Audio wird nicht aufbewahrt, außer der Nutzer aktiviert später ein Debug-Feature.
 
-## Aktueller Stand (Phase 2)
+## Aktueller Stand (Phase 3)
 
-Settings und Logs werden lokal geschrieben. Screen Capture und UI Automation lesen den Desktop nur im Speicher. Screenshots werden ausschließlich dann auf Platte geschrieben, wenn der Diagnose-Modus bewusst aufgerufen wird (`--diagnostics observation`); diese Dateien sind als sensibel zu behandeln. Es gibt noch keine Cloud-Keys, keinen Cloud-Upload und keine Audioerfassung.
+Settings und Logs werden lokal geschrieben. Screen Capture und UI Automation lesen den Desktop nur im Speicher. Screenshots werden ausschließlich dann auf Platte geschrieben, wenn der Diagnose-Modus bewusst aufgerufen wird (`--diagnostics observation`); diese Dateien sind als sensibel zu behandeln. Die Automation-Testbench (`--testbench`) führt Eingaben nur auf ausdrücklichen Klick aus und speichert weder getippte Texte noch Screenshots in Logs. Es gibt noch keine Cloud-Keys, keinen Cloud-Upload und keine Audioerfassung.
