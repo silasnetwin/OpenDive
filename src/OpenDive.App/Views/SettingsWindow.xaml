@@ -70,10 +70,10 @@
             <StackPanel>
                 <Border Style="{StaticResource CardStyle}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Phase 3 – Automation &amp; Safety" />
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Phase 4 – Overlay" />
                         <TextBlock Margin="0,6,0,0"
                                    Style="{StaticResource MutedTextStyle}"
-                                   Text="Tray-App, Pill, Perception, Action-Sequenzen, Ziel-Revalidierung, Companion Modes, Safety-Gates und Kill-Switch sind vorbereitet. Modell-, Voice- und Overlay-Funktionen folgen in den nächsten Phasen." />
+                                   Text="Tray-App, Pill, Perception, Action-Sequenzen, Safety-Gates, Companion Modes und das transparente Multi-Monitor-Overlay sind vorbereitet. Modell- und Voice-Funktionen folgen in den nächsten Phasen." />
                     </StackPanel>
                 </Border>
 
@@ -137,7 +137,7 @@
                         <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Als Nächstes" />
                         <TextBlock Margin="0,8,0,0"
                                    Style="{StaticResource MutedTextStyle}"
-                                   Text="Phase 4: Overlay  ·  Phase 5: Agent &amp; Provider  ·  Phase 6: Voice  ·  Phase 7: Release" />
+                                   Text="Phase 5: Agent &amp; Provider  ·  Phase 6: Voice  ·  Phase 7: Release" />
                     </StackPanel>
                 </Border>
             </StackPanel>

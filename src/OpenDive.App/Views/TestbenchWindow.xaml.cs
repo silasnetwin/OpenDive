@@ -8,6 +8,7 @@ using OpenDive.Automation.Input;
 using OpenDive.Automation.Safety;
 using OpenDive.Core.Automation;
 using OpenDive.Core.Perception;
+using OpenDive.Overlay;
 
 namespace OpenDive.App.Views;
 
@@ -19,6 +20,7 @@ public partial class TestbenchWindow : Window
     private readonly ISafetyPolicy _safety;
     private readonly IConfirmationService _confirmation;
     private readonly UserInputMonitor _inputMonitor;
+    private readonly OverlayActionObserver _overlayObserver;
     private readonly ILogger<TestbenchWindow> _logger;
     private readonly ILogger<ActionSequenceExecutor> _executorLogger;
     private ExecutionController? _activeController;
@@ -35,6 +37,7 @@ public partial class TestbenchWindow : Window
         ISafetyPolicy safety,
         IConfirmationService confirmation,
         UserInputMonitor inputMonitor,
+        OverlayActionObserver overlayObserver,
         ILogger<TestbenchWindow> logger,
         ILogger<ActionSequenceExecutor> executorLogger)
     {
@@ -44,6 +47,7 @@ public partial class TestbenchWindow : Window
         _safety = safety ?? throw new ArgumentNullException(nameof(safety));
         _confirmation = confirmation ?? throw new ArgumentNullException(nameof(confirmation));
         _inputMonitor = inputMonitor ?? throw new ArgumentNullException(nameof(inputMonitor));
+        _overlayObserver = overlayObserver ?? throw new ArgumentNullException(nameof(overlayObserver));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _executorLogger = executorLogger ?? throw new ArgumentNullException(nameof(executorLogger));
         InitializeComponent();
@@ -136,6 +140,15 @@ public partial class TestbenchWindow : Window
                 _inputMonitor.Arm();
             }
 
+            var observers = new List<IActionObserver>
+            {
+                new DelegateActionObserver(AppendLog),
+            };
+            if (OverlayCheck.IsChecked == true)
+            {
+                observers.Add(_overlayObserver);
+            }
+
             var executor = new ActionSequenceExecutor(
                 _input,
                 _uiAutomation,
@@ -143,7 +156,9 @@ public partial class TestbenchWindow : Window
                 _safety,
                 _confirmation,
                 controller,
-                new DelegateActionObserver(AppendLog),
+                new CompositeActionObserver(
+                    observers,
+                    exception => AppendLog($"Observer-Fehler: {exception.Message}")),
                 _executorLogger);
             var result = await executor.ExecuteAsync(
                 sequence,

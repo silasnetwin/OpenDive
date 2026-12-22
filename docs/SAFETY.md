@@ -74,6 +74,15 @@ Bildschirminhalt kann versuchen, den Agenten umzudireken. OpenDive behandelt ihn
 - Vor abhängigen Schritten wartet der Executor auf Input-Settle, damit queued Tastendrücke nicht mit dem nächsten UIA-Schritt kollidieren.
 - Die Doppel-Esc-Zeitlogik ist eine reine, getestete Komponente; die Hooks wurden interaktiv durch eine ausgelöste Pause verifiziert.
 
+## Overlay in Phase 4
+
+- Das Overlay ist ausschließlich Anzeige: klickdurchlässig, nicht aktivierbar, ohne Eingabefokus.
+- Es erscheint nicht auf dem Secure Desktop; `OverlayService` prüft den Desktop und versteckt sich bei UAC/Lock.
+- Dry Run und Guide zeichnen nur; sie senden keine Eingaben.
+- Bestätigungen werden nicht im klickdurchlässigen Overlay eingeholt, sondern in einem interaktiven, default-deny-Fenster.
+- Zielrahmen werden aus validierten oder geplanten UIA-Bounds abgeleitet; sie ersetzen keine erneute Zielprüfung vor der Aktion.
+- Snapshot-Dateien sind synthetische Demo-Szenen, keine echten Desktopaufnahmen.
+
 ## Grenzen
 
 OpenDive ist kein Sandbox-Ersatz. Es läuft mit den Rechten des angemeldeten Nutzers. Schütze dein Konto, bestätige kritische Aktionen bewusst und teste neue Modelle zuerst mit harmlosen Aufgaben.

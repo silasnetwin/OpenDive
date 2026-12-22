@@ -67,6 +67,10 @@
                     <CheckBox x:Name="ForceConfirmationCheck"
                               Margin="0,6,0,0"
                               Content="Bestätigung für letzten Schritt erzwingen" />
+                    <CheckBox x:Name="OverlayCheck"
+                              Margin="0,6,0,0"
+                              Content="Overlay anzeigen"
+                              IsChecked="True" />
                 </StackPanel>
             </Grid>
         </Border>

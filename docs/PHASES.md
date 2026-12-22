@@ -7,7 +7,7 @@ Jede Phase endet mit einem kompilierbaren, testbaren Stand und einem Commit.
 | 1 | Solution, Repo, Tray-App, Floating Pill, Hotkey, Settings, Single-Instance | **umgesetzt** |
 | 2 | High-Speed Screen Capture (DXGI) + UI-Automation-Parser + Observation | **umgesetzt** |
 | 3 | Input-Engine (`SendInput`), Safety-Gates, `Esc Esc`-Kill-Switch | **umgesetzt** |
-| 4 | Transparentes Multi-Monitor-Annotations-Overlay | geplant |
+| 4 | Transparentes Multi-Monitor-Annotations-Overlay | **umgesetzt** |
 | 5 | LLM-Vision-Agent-Loop, Ollama + Cloud-Provider, DPAPI-Secrets | geplant |
 | 6 | Lokale Voice-Steuerung: Whisper, VAD, Barge-In | geplant |
 | 7 | Settings-UI, Custom Instructions, Testhärtung, CI/CD, Installer | geplant |
@@ -57,10 +57,19 @@ Details: [AUTOMATION.md](AUTOMATION.md).
 
 ## Phase 4 – Overlay
 
-- ein klickdurchlässiges Overlay-Fenster pro Monitor
-- gemischte DPI, negative Ursprünge
-- Zielrahmen, Pfeile, Labels, Status und Ripple
+Erreicht:
+
+- ein klickdurchlässiges, nicht aktivierendes Topmost-Fenster pro Monitor
+- gemischte DPI und negative Monitor-Ursprünge über physische Koordinaten und DIP-Projektion
+- Zielrahmen mit Puls, Corner-Brackets, Step-Badges, Pfeilen, Labels, Statuskarten, Fortschritt und Klick-Ripple
+- **DryRun:** vollständige Sequenzvorschau mit nummerierten Zielen, verbundenen Pfeilen und hervorgehobenem aktiven Schritt
+- **Guide:** Schritt-für-Schritt-Hinweis mit Fortschritt, Pfeil zum Ziel und Nutzertext statt Agenten-Klick
+- Drive-/Background-Statusdarstellung sowie Bestätigungs-Highlight
 - Lifecycle bei Monitorwechsel, Lock und Secure Desktop
+- Snapshot-Renderer mit demselben Zeichencode wie das Live-Overlay
+- `--overlay-demo` und `--snapshot overlay`
+
+Details: [OVERLAY.md](OVERLAY.md).
 
 ## Phase 5 – Agent
 

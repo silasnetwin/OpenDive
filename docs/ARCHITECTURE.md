@@ -49,6 +49,20 @@ Die Architektur ist bewusst lokal-first. Externe Provider sind austauschbare Ada
 - **Settle-Grenze:** `SendInput` queued Events nur. Zwischen abhängigen Schritten gibt es ein konfigurierbares Intervall, damit die Ziel-App die Eingaben verarbeitet.
 - **Testbench:** `--testbench` demonstriert Drive, Dry Run, Background und Guide mit Sandbox-Textfeld, Zähler, Pause, Resume und Not-Aus.
 
+## Overlay (Phase 4)
+
+- **Ein Fenster pro Monitor:** `OverlayWindow` ist topmost, `WS_EX_TRANSPARENT`, `WS_EX_NOACTIVATE` und `WS_EX_TOOLWINDOW`. Es stiehlt keinen Fokus und blockiert keine Eingabe.
+- **Physisch positionieren:** `SetWindowPos` setzt Größe und Lage in Bildschirmpixeln; der WPF-Inhalt rechnet über die Monitor-DPI in DIPs.
+- **Projektion:** `OverlayLayoutEngine` filtert Annotationen pro Monitor und wandelt physische Koordinaten in lokale DIPs.
+- **Szenen:** `OverlayScene` enthält Dimming, Zielrahmen, Step-Badges, Pfeile, Labels, Status-/Instruction-Karten, Fortschritt und Ripples.
+- **Companion Modes:**
+  - Dry Run zeigt alle geplanten Ziele als Kette, aktive Schritte hervorgehoben.
+  - Guide zeigt einen Schritt mit Fortschritt, Pfeil und Nutzerhinweis; `GuideOverlayController` hält jeden Hinweis lesbar lange sichtbar.
+  - Drive/Background zeigen Status und Zielrahmen der laufenden Aktion.
+- **Rendering:** Live-Canvas und Snapshot-Renderer teilen `OverlayDrawing`, damit visuelle Tests aussagekräftig bleiben.
+- **Lifecycle:** `OverlayService` synchronisiert Fenster mit dem Monitor-Layout, prüft den Secure Desktop und versteckt sich bei UAC/Lock.
+- **Keine Interaktion:** Das Overlay ist reine Anzeige. Bestätigungen bleiben in der Pill bzw. im Confirmation-Window.
+
 ## Threading
 
 - **UI-Thread (STA):** WPF-Fenster, Commands, Overlay-Erzeugung, Bestätigungsdialoge.

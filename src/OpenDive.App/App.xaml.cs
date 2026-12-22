@@ -17,6 +17,7 @@ using OpenDive.Core.Display;
 using OpenDive.Core.Hotkeys;
 using OpenDive.Core.Perception;
 using OpenDive.Core.Settings;
+using OpenDive.Overlay;
 using OpenDive.Perception.Capture;
 using OpenDive.Perception.Observation;
 using OpenDive.Perception.UiAutomation;
@@ -45,6 +46,7 @@ public partial class App : Application
     private ISettingsStore? _settingsStore;
     private AppSettings _settings = new();
     private ILogger? _logger;
+    private DispatcherTimer? _overlayDemoTimer;
     private bool _isShuttingDown;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -67,6 +69,22 @@ public partial class App : Application
                 : Path.Combine(Path.GetTempPath(), $"OpenDive-diagnostics-{DateTime.Now:yyyyMMdd-HHmmss}");
             var exitCode = RunObservationDiagnosticsAsync(outputDirectory).GetAwaiter().GetResult();
             Shutdown(exitCode);
+            return;
+        }
+
+        if (TryGetArgumentValue(e.Args, "--snapshot", out var snapshot)
+            && string.Equals(snapshot, "overlay", StringComparison.OrdinalIgnoreCase))
+        {
+            var outputDirectory = TryGetArgumentValue(e.Args, "--output", out var configuredOutput)
+                ? configuredOutput
+                : Path.Combine(Path.GetTempPath(), "OpenDive-overlay-snapshots");
+            Shutdown(RunOverlaySnapshots(outputDirectory));
+            return;
+        }
+
+        if (HasArgument(e.Args, "--overlay-demo"))
+        {
+            RunOverlayDemo();
             return;
         }
 
@@ -142,6 +160,12 @@ public partial class App : Application
         services.AddSingleton<FrameImageEncoder>();
         services.AddSingleton<IObservationService, ObservationService>();
         services.AddSingleton<ObservationStream>();
+        services.AddSingleton<OverlayLayoutEngine>();
+        services.AddSingleton<OverlaySceneBuilder>();
+        services.AddSingleton<OverlayService>();
+        services.AddSingleton(sp => new GuideOverlayController(sp.GetRequiredService<OverlayService>()));
+        services.AddSingleton<OverlayActionObserver>();
+        services.AddSingleton<OverlaySnapshotRenderer>();
         services.AddSingleton<ActionRiskClassifier>();
         services.AddSingleton<ISafetyPolicy, DefaultSafetyPolicy>();
         services.AddSingleton<IInputBackend, SendInputBackend>();
@@ -271,6 +295,93 @@ public partial class App : Application
         {
             _logger?.LogWarning(exception, "Settings could not be saved.");
         }
+    }
+
+    private int RunOverlaySnapshots(string outputDirectory)
+    {
+        try
+        {
+            Directory.CreateDirectory(outputDirectory);
+            var services = _services!;
+            var monitors = services.GetRequiredService<IMonitorService>().GetMonitors();
+            var primary = monitors.FirstOrDefault(monitor => monitor.IsPrimary) ?? monitors.FirstOrDefault();
+            if (primary is null)
+            {
+                return 2;
+            }
+
+            var renderer = services.GetRequiredService<OverlaySnapshotRenderer>();
+            var builder = services.GetRequiredService<OverlaySceneBuilder>();
+            var dryRun = OverlayDemoScenarios.CreateSequence(primary, CompanionMode.DryRun);
+            var guide = OverlayDemoScenarios.CreateSequence(primary, CompanionMode.Guide);
+            var action = OverlayDemoScenarios.CreateSequence(primary, CompanionMode.Drive);
+
+            renderer.Render(
+                builder.BuildDryRunPreview(dryRun, 1, monitors),
+                primary,
+                Path.Combine(outputDirectory, "overlay-dryrun.png"));
+            renderer.Render(
+                builder.BuildGuideStep(guide, 1, monitors),
+                primary,
+                Path.Combine(outputDirectory, "overlay-guide.png"));
+            renderer.Render(
+                builder.BuildActionStatus(
+                    action,
+                    1,
+                    target: null,
+                    "Ziel wird angefahren",
+                    monitors,
+                    showRipple: true),
+                primary,
+                Path.Combine(outputDirectory, "overlay-action.png"));
+
+            _logger?.LogInformation("Overlay snapshots written to {OutputDirectory}.", outputDirectory);
+            return 0;
+        }
+        catch (Exception exception)
+        {
+            _logger?.LogError(exception, "Overlay snapshot rendering failed.");
+            return 1;
+        }
+    }
+
+    private void RunOverlayDemo()
+    {
+        var services = _services!;
+        var monitors = services.GetRequiredService<IMonitorService>().GetMonitors();
+        if (monitors.Count == 0)
+        {
+            Shutdown(2);
+            return;
+        }
+
+        var overlay = services.GetRequiredService<OverlayService>();
+        var scenes = new[]
+        {
+            OverlayDemoScenarios.CreateDryRunScene(monitors, 1),
+            OverlayDemoScenarios.CreateGuideScene(monitors, 1),
+        };
+        var index = 0;
+        overlay.Show(scenes[0]);
+        _overlayDemoTimer = new DispatcherTimer(
+            TimeSpan.FromSeconds(3),
+            DispatcherPriority.Background,
+            (_, _) =>
+            {
+                index++;
+                if (index >= scenes.Length)
+                {
+                    _overlayDemoTimer?.Stop();
+                    _overlayDemoTimer = null;
+                    overlay.Hide();
+                    Shutdown(0);
+                    return;
+                }
+
+                overlay.Show(scenes[index]);
+            },
+            Dispatcher);
+        _overlayDemoTimer.Start();
     }
 
     private async Task<int> RunObservationDiagnosticsAsync(string outputDirectory)
