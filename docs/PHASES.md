@@ -10,7 +10,7 @@ Jede Phase endet mit einem kompilierbaren, testbaren Stand und einem Commit.
 | 4 | Transparentes Multi-Monitor-Annotations-Overlay | **umgesetzt** |
 | 5 | LLM-Vision-Agent-Loop, Ollama + Cloud-Provider, DPAPI-Secrets | **umgesetzt** |
 | 6 | Lokale Voice-Steuerung: Whisper, VAD, Barge-In | **umgesetzt** |
-| 7 | Settings-UI, Custom Instructions, Testhärtung, CI/CD, Installer | geplant |
+| 7 | Settings-UI, Custom Instructions, Testhärtung, CI/CD, Installer | **umgesetzt** |
 
 ## Phase 1 – Fundament
 
@@ -107,9 +107,16 @@ Details: [VOICE.md](VOICE.md).
 
 ## Phase 7 – Release
 
-- vollständige Settings-UI und Custom Instructions
-- Onboarding und Privacy-/Safety-Seiten
-- Testhärtung und Snapshots
-- GitHub Actions CI/CD
-- per-user Inno-Setup-Installer und Single-File-Release
-- Release-Dokumentation und frische-VM-Testmatrix
+Erreicht:
+
+- Control Center im Stitch-Design mit Sidebar für Allgemein, Modelle & Provider, Voice & Audio, Safety & Speed, Custom Instructions, Hotkeys, Privacy, Session-History und Über
+- Liquid-Glass-Tray-Flyout mit Companion-Modes und Schnellaktionen
+- Erststart-Onboarding mit Provider-Test und Modell-Downloads
+- 1-Klick-Modell-Downloader mit Live-Fortschritt und SHA256-Prüfung
+- Ollama-Status, Modell-Discovery und Verbindungstest; DPAPI-Cloud-Keys
+- Custom Instructions im Agent-Prompt (als Präferenz, nicht als Safety-Bypass)
+- Session-History und Benchmarking der letzten 50 Aufgaben inkl. Löschen
+- optionaler stdio-MCP-Server (`--mcp`) mit Einzelbestätigung pro Aktion
+- GitHub-Actions-Workflows für CI und Release, Publish-/Release-Skripte
+- Per-User-Inno-Setup-Installer ohne Admin-Rechte
+- README, SECURITY, CONTRIBUTING und THIRD-PARTY-NOTICES aktualisiert

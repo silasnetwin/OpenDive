@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore OpenDive.slnx
+      - name: Build
+        run: dotnet build OpenDive.slnx -c Release --no-restore --nologo
+      - name: Test
+        run: dotnet test OpenDive.slnx -c Release --no-build --nologo --logger "trx;LogFileName=test-results.trx"
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/TestResults/*.trx"
+          if-no-files-found: warn
+
+  self-test:
+    runs-on: windows-latest
+    needs: build-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build app
+        run: dotnet build src/OpenDive.App/OpenDive.App.csproj -c Release --nologo
+      - name: Run self-test
+        shell: pwsh
+        run: |
+          $exe = "src/OpenDive.App/bin/Release/net10.0-windows10.0.22621.0/OpenDive.exe"
+          $process = Start-Process -FilePath $exe -ArgumentList "--self-test" -PassThru -Wait
+          Get-Content "$env:TEMP\OpenDive-self-test.txt"
+          if ($process.ExitCode -ne 0) { exit 1 }
+      - name: Upload self-test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: self-test-report
+          path: "${{ runner.temp }}/OpenDive-self-test.txt"
+          if-no-files-found: warn

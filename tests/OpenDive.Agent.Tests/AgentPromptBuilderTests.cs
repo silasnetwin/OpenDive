@@ -54,6 +54,20 @@ public sealed class AgentPromptBuilderTests
     }
 
     [Fact]
+    public void BuildMessages_AppendsCustomInstructionsAsPreferences()
+    {
+        var messages = _builder.BuildMessages(
+            new AgentContext("Ziel"),
+            TestData.Observation(),
+            CompanionMode.Drive,
+            customInstructions: "Antworte auf Deutsch.");
+
+        Assert.Contains("USER PREFERENCES", messages[1].Content, StringComparison.Ordinal);
+        Assert.Contains("Antworte auf Deutsch.", messages[1].Content, StringComparison.Ordinal);
+        Assert.Contains("never a safety bypass", messages[1].Content, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void BuildMessages_RedactsSecretLikeUiText_WhenRequested()
     {
         var observation = TestData.Observation(TestData.Tree(

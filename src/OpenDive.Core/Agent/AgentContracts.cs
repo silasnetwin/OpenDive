@@ -62,6 +62,11 @@ public sealed record AgentSessionOptions
     public int MaxActions { get; init; } = 24;
 
     public TimeSpan MaxDuration { get; init; } = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// User preferences from the settings. They are context, never a safety bypass.
+    /// </summary>
+    public string? CustomInstructions { get; init; }
 }
 
 public enum AgentSessionOutcome

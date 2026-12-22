@@ -6,7 +6,9 @@ using OpenDive.Agent.Providers;
 using OpenDive.Automation.Input;
 using OpenDive.Core.Agent;
 using OpenDive.Core.Automation;
+using OpenDive.Core.Sessions;
 using OpenDive.Core.Settings;
+using OpenDive.Platform.Sessions;
 using System.Windows.Threading;
 
 namespace OpenDive.App.Services;
@@ -23,6 +25,7 @@ public sealed class AgentRuntimeService : IDisposable
     private readonly IExecutionControl _executionControl;
     private readonly ObservableConfirmationService _confirmationService;
     private readonly UserInputMonitor _inputMonitor;
+    private readonly SessionHistoryStore _history;
     private readonly Dispatcher? _dispatcher;
     private readonly ILogger<AgentRuntimeService> _logger;
     private readonly SemaphoreSlim _startGate = new(1, 1);
@@ -44,6 +47,7 @@ public sealed class AgentRuntimeService : IDisposable
         IExecutionControl executionControl,
         ObservableConfirmationService confirmationService,
         UserInputMonitor inputMonitor,
+        SessionHistoryStore history,
         ILogger<AgentLoop> loopLogger,
         ILogger<AgentRuntimeService> logger)
     {
@@ -52,6 +56,7 @@ public sealed class AgentRuntimeService : IDisposable
         _executionControl = executionControl ?? throw new ArgumentNullException(nameof(executionControl));
         _confirmationService = confirmationService ?? throw new ArgumentNullException(nameof(confirmationService));
         _inputMonitor = inputMonitor ?? throw new ArgumentNullException(nameof(inputMonitor));
+        _history = history ?? throw new ArgumentNullException(nameof(history));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _dispatcher = System.Windows.Application.Current?.Dispatcher;
 
@@ -205,6 +210,7 @@ public sealed class AgentRuntimeService : IDisposable
                     Mode = mode,
                     MaxTurns = Math.Max(1, settings.MaxTurns),
                     MaxActions = Math.Max(1, settings.MaxTurns) * Math.Max(1, settings.MaxActionsPerTurn),
+                    CustomInstructions = _settings.General.CustomInstructions,
                 };
                 var configuration = new AgentLoopConfiguration
                 {
@@ -212,7 +218,7 @@ public sealed class AgentRuntimeService : IDisposable
                     Temperature = settings.Temperature,
                     MaxOutputTokens = settings.MaxOutputTokens,
                     MaxImages = MaxImagesFor(settings),
-                    Speed = InputSpeedProfile.Balanced,
+                    Speed = settings.Speed,
                     InputSettleDelay = TimeSpan.FromMilliseconds(120),
                     EnableFastPath = settings.EnableFastPath,
                     RedactSensitiveData = !IsLocalProvider(settings),
@@ -221,6 +227,7 @@ public sealed class AgentRuntimeService : IDisposable
                 var result = await Task
                     .Run(() => _loop.RunAsync(options, configuration, run.Token), CancellationToken.None)
                     .ConfigureAwait(false);
+                RecordHistory(result, goal.Trim(), mode, provider);
                 Publish(new AgentRuntimeStatus(
                     StateFor(result.Outcome),
                     result.Message,
@@ -392,6 +399,40 @@ public sealed class AgentRuntimeService : IDisposable
 
     private void OnStepRecorded(object? sender, AgentStepRecord step) =>
         Post(() => StepRecorded?.Invoke(this, step));
+
+    private void RecordHistory(
+        AgentRunResult result,
+        string goal,
+        CompanionMode mode,
+        IVisionLanguageProvider provider)
+    {
+        var entry = new SessionHistoryEntry(
+            Guid.NewGuid().ToString("N"),
+            DateTimeOffset.UtcNow - result.Duration,
+            goal,
+            mode.ToString(),
+            DescribeProvider(_settings.Agent),
+            provider.ProviderId,
+            result.Outcome.ToString(),
+            result.Duration,
+            result.Steps.Count,
+            result.Steps.Sum(step => step.ActionDescriptions.Count),
+            EstimatedCostUsd: null,
+            result.Message);
+        _ = SaveHistoryAsync(entry);
+    }
+
+    private async Task SaveHistoryAsync(SessionHistoryEntry entry)
+    {
+        try
+        {
+            await _history.AddAsync(entry).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Session history could not be saved.");
+        }
+    }
 
     private void FinishRun()
     {

@@ -1,0 +1,247 @@
+<Window x:Class="OpenDive.App.Views.TrayFlyoutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OpenDive"
+        Width="344"
+        Height="372"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Deactivated="OnDeactivated"
+        FontFamily="Segoe UI Variable Text"
+        KeyDown="OnKeyDown"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        Topmost="True"
+        UseLayoutRounding="True"
+        WindowStyle="None">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="ActionButton" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#F1F5F9" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Face"
+                                Padding="10,7"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="9">
+                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="#1F2028" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Face" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ModeButton" TargetType="{x:Type Button}">
+            <Setter Property="Margin" Value="0,0,4,4" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#A1A7B8" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Face"
+                                Padding="{TemplateBinding Padding}"
+                                Background="#141418"
+                                BorderBrush="#2C2E3A"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="#22D3EE" />
+                                <Setter TargetName="Face" Property="BorderBrush" Value="#22D3EE" />
+                                <Setter Property="Foreground" Value="#00363E" />
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <!-- Ambient glow -->
+        <Border BorderBrush="#3322D3EE" BorderThickness="2" CornerRadius="22" Opacity="0.5">
+            <Border.Effect>
+                <BlurEffect Radius="24" />
+            </Border.Effect>
+        </Border>
+        <Border Background="#05070B" CornerRadius="22">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="36" Color="#000000" Direction="270" Opacity="0.7" ShadowDepth="10" />
+            </Border.Effect>
+        </Border>
+
+        <Border BorderBrush="#1FFFFFFF" BorderThickness="1" CornerRadius="22">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0.9,1">
+                    <GradientStop Offset="0" Color="#F0141418" />
+                    <GradientStop Offset="0.6" Color="#EE0F1014" />
+                    <GradientStop Offset="1" Color="#F00B0B0E" />
+                </LinearGradientBrush>
+            </Border.Background>
+
+            <Grid>
+                <Border Margin="1" BorderThickness="1" CornerRadius="21" IsHitTestVisible="False">
+                    <Border.BorderBrush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0" Color="#5CFFFFFF" />
+                            <GradientStop Offset="0.4" Color="#12FFFFFF" />
+                            <GradientStop Offset="1" Color="#06FFFFFF" />
+                        </LinearGradientBrush>
+                    </Border.BorderBrush>
+                </Border>
+
+                <StackPanel Margin="16,14,16,16">
+                    <!-- Status header -->
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <Grid Width="34" Height="34">
+                                <Ellipse Fill="#5522D3EE">
+                                    <Ellipse.Effect>
+                                        <BlurEffect Radius="11" />
+                                    </Ellipse.Effect>
+                                </Ellipse>
+                                <Ellipse>
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush Center="0.35,0.3" GradientOrigin="0.35,0.3">
+                                            <GradientStop Offset="0" Color="#E0F2FE" />
+                                            <GradientStop Offset="0.45" Color="#22D3EE" />
+                                            <GradientStop Offset="1" Color="#6366F1" />
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <Ellipse Width="8" Height="8" Fill="#F8FAFC" Opacity="0.92" />
+                            </Grid>
+                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock FontFamily="Segoe UI Variable Display"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Foreground="#F1F5F9"
+                                           Text="OpenDive" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="6" Height="6" Fill="{Binding StatusAccent}" VerticalAlignment="Center" />
+                                    <TextBlock Margin="5,0,0,0"
+                                               FontSize="10"
+                                               Foreground="#A1A7B8"
+                                               Text="{Binding StateText}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Margin="5,0,0,0"
+                                               FontSize="10"
+                                               Foreground="#4A5B70"
+                                               Text="•"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Margin="5,0,0,0"
+                                               FontSize="10"
+                                               Foreground="#A1A7B8"
+                                               Text="{Binding ProviderText}"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                        <Border HorizontalAlignment="Right"
+                                Padding="7,2"
+                                Background="#141418"
+                                BorderBrush="#2C2E3A"
+                                BorderThickness="1"
+                                CornerRadius="999"
+                                VerticalAlignment="Top">
+                            <TextBlock FontFamily="Cascadia Mono, Consolas"
+                                       FontSize="9"
+                                       Foreground="#A5B4FC"
+                                       Text="{Binding VersionText}" />
+                        </Border>
+                    </Grid>
+
+                    <TextBlock Margin="0,12,0,0"
+                               FontSize="10.5"
+                               Foreground="#A1A7B8"
+                               Text="{Binding StatusText}"
+                               TextTrimming="CharacterEllipsis" />
+
+                    <!-- Companion modes -->
+                    <Border Margin="0,12,0,0"
+                            Padding="10"
+                            Background="#8C0F1014"
+                            BorderBrush="#1FFFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="12">
+                        <StackPanel>
+                            <TextBlock FontSize="9.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#7C90A8"
+                                       Text="COMPANION MODE" />
+                            <ItemsControl Margin="0,7,0,0" ItemsSource="{Binding Modes}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Command="{Binding DataContext.SelectModeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Content="{Binding Label}"
+                                                Style="{StaticResource ModeButton}"
+                                                ToolTip="{Binding Description}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Actions -->
+                    <Border Margin="0,10,0,0"
+                            Padding="4"
+                            Background="#8C0F1014"
+                            BorderBrush="#1FFFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="12">
+                        <StackPanel>
+                            <Button Command="{Binding OpenPillCommand}" Style="{StaticResource ActionButton}">
+                                <Grid>
+                                    <TextBlock Text="Open Pill" />
+                                    <TextBlock HorizontalAlignment="Right"
+                                               FontFamily="Cascadia Mono, Consolas"
+                                               FontSize="9.5"
+                                               Foreground="#7C90A8"
+                                               Text="Ctrl+Alt+D" />
+                                </Grid>
+                            </Button>
+                            <Button Command="{Binding OpenSettingsCommand}" Style="{StaticResource ActionButton}">
+                                <TextBlock Text="Settings" />
+                            </Button>
+                            <Border Height="1" Margin="8,3" Background="#1FFFFFFF" />
+                            <Button Command="{Binding ExitCommand}" Foreground="#FF6B6B" Style="{StaticResource ActionButton}">
+                                <TextBlock Text="Quit OpenDive" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

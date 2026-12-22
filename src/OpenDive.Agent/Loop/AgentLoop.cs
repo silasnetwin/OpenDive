@@ -175,7 +175,8 @@ public sealed class AgentLoop
                         options.Mode,
                         lastError,
                         lastVerificationFailure,
-                        redactSensitiveData: configuration.RedactSensitiveData);
+                        redactSensitiveData: configuration.RedactSensitiveData,
+                        customInstructions: options.CustomInstructions);
                 }
 
                 IVisionLanguageProvider provider;

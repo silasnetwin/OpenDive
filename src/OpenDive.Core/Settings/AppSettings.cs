@@ -1,4 +1,5 @@
 using OpenDive.Core.Agent;
+using OpenDive.Core.Automation;
 
 namespace OpenDive.Core.Settings;
 
@@ -47,6 +48,8 @@ public sealed record AgentSettings
     public bool AllowCloudScreenshots { get; init; }
 
     public bool EnableFastPath { get; init; } = true;
+
+    public InputSpeedProfile Speed { get; init; } = InputSpeedProfile.Balanced;
 }
 
 public sealed record GeneralSettings
@@ -54,6 +57,13 @@ public sealed record GeneralSettings
     public bool StartMinimized { get; init; } = true;
 
     public string TogglePillHotkey { get; init; } = "Ctrl+Alt+D";
+
+    /// <summary>User preferences for the agent. Never a safety bypass.</summary>
+    public string CustomInstructions { get; init; } = string.Empty;
+
+    public bool HasCompletedOnboarding { get; init; }
+
+    public bool EnableMcpServer { get; init; }
 }
 
 public sealed record PillSettings
@@ -86,6 +96,8 @@ public sealed record VoiceSettings
     public string SileroVadModel { get; init; } = "silero_vad.onnx";
 
     public string SherpaModelDirectory { get; init; } = "parakeet-tdt-0.6b-v3";
+
+    public bool EnableBargeIn { get; init; } = true;
 
     public int Threads { get; init; } = 4;
 }

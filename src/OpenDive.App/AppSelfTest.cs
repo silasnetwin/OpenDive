@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using OpenDive.Agent.Providers;
 using OpenDive.Agent.Secrets;
+using OpenDive.App.Mcp;
 using OpenDive.App.Services;
 using OpenDive.App.ViewModels;
 using OpenDive.App.Views;
@@ -89,6 +90,44 @@ internal static class AppSelfTest
                 _ = services.GetRequiredService<PillPositioner>();
                 return Task.CompletedTask;
             }),
+            ("Tray flyout", () =>
+            {
+                var flyout = new TrayFlyoutWindow(
+                    services.GetRequiredService<PillViewModel>(),
+                    () => { },
+                    () => { },
+                    () => { });
+                flyout.Close();
+                return Task.CompletedTask;
+            }),
+            ("Onboarding window", () =>
+            {
+                var onboarding = new OnboardingWindow(
+                    services.GetRequiredService<AppPaths>(),
+                    settings,
+                    services.GetRequiredService<ISettingsStore>(),
+                    services.GetRequiredService<ProviderFactory>(),
+                    services.GetRequiredService<ModelDownloadService>());
+                onboarding.Close();
+                return Task.CompletedTask;
+            }),
+            ("MCP handler", () =>
+            {
+                _ = services.GetRequiredService<McpToolHandler>();
+                return Task.CompletedTask;
+            }),
+            ("Model catalog integrity", () =>
+            {
+                foreach (var entry in ModelCatalog.Entries)
+                {
+                    if (entry.Sha256.Length != 64 || entry.SizeBytes <= 0 || string.IsNullOrWhiteSpace(entry.Url))
+                    {
+                        throw new InvalidOperationException($"Invalid catalog entry: {entry.Id}");
+                    }
+                }
+
+                return Task.CompletedTask;
+            }),
             ("Settings window", () =>
             {
                 var settingsWindow = new SettingsWindow(
@@ -97,7 +136,9 @@ internal static class AppSelfTest
                     services.GetRequiredService<ISettingsStore>(),
                     services.GetRequiredService<ISecretStore>(),
                     services.GetRequiredService<ProviderFactory>(),
-                    services.GetRequiredService<OpenDive.Core.Voice.ISpeechSynthesizer>());
+                    services.GetRequiredService<OpenDive.Core.Voice.ISpeechSynthesizer>(),
+                    services.GetRequiredService<ModelDownloadService>(),
+                    services.GetRequiredService<OpenDive.Platform.Sessions.SessionHistoryStore>());
                 settingsWindow.Close();
                 return Task.CompletedTask;
             }),

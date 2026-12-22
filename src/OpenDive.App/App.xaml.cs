@@ -15,6 +15,7 @@ using OpenDive.Agent.Providers;
 using OpenDive.Agent.Secrets;
 using OpenDive.Agent.Verification;
 using OpenDive.App.Logging;
+using OpenDive.App.Mcp;
 using OpenDive.App.Services;
 using OpenDive.App.ViewModels;
 using OpenDive.App.Views;
@@ -22,8 +23,10 @@ using OpenDive.Automation.Actions;
 using OpenDive.Automation.Execution;
 using OpenDive.Automation.Input;
 using OpenDive.Automation.Safety;
+using OpenDive.Core;
 using OpenDive.Core.Agent;
 using OpenDive.Core.Automation;
+using OpenDive.Core.Mcp;
 using OpenDive.Core.Voice;
 using OpenDive.Voice.Audio;
 using OpenDive.Voice.Capture;
@@ -42,6 +45,7 @@ using OpenDive.Perception.UiAutomation;
 using OpenDive.Platform;
 using OpenDive.Platform.Display;
 using OpenDive.Platform.Settings;
+using OpenDive.Platform.Sessions;
 using OpenDive.Platform.SingleInstance;
 using Serilog;
 using Serilog.Extensions.Logging;
@@ -60,6 +64,7 @@ public partial class App : Application
     private PillWindow? _pillWindow;
     private PillPositioner? _pillPositioner;
     private AgentRuntimeService? _agentRuntime;
+    private OnboardingWindow? _onboardingWindow;
     private SettingsWindow? _settingsWindow;
     private AppPaths? _paths;
     private ISettingsStore? _settingsStore;
@@ -131,9 +136,41 @@ public partial class App : Application
             return;
         }
 
+        if (TryGetArgumentValue(e.Args, "--snapshot", out var settingsSnapshot)
+            && string.Equals(settingsSnapshot, "settings", StringComparison.OrdinalIgnoreCase))
+        {
+            var outputDirectory = TryGetArgumentValue(e.Args, "--output", out var configuredOutput)
+                ? configuredOutput
+                : Path.Combine(Path.GetTempPath(), "OpenDive-settings-snapshots");
+            var settingsWindow = new SettingsWindow(
+                _paths!,
+                _settings,
+                _services!.GetRequiredService<ISettingsStore>(),
+                _services!.GetRequiredService<ISecretStore>(),
+                _services!.GetRequiredService<ProviderFactory>(),
+                _services!.GetRequiredService<ISpeechSynthesizer>(),
+                _services!.GetRequiredService<ModelDownloadService>(),
+                _services!.GetRequiredService<SessionHistoryStore>());
+            var files = SettingsSnapshotRenderer.Render(settingsWindow, outputDirectory);
+            _logger?.LogInformation(
+                "Settings snapshots written to {OutputDirectory}: {Files}",
+                outputDirectory,
+                string.Join(", ", files));
+            settingsWindow.Close();
+            Shutdown(0);
+            return;
+        }
+
         if (HasArgument(e.Args, "--overlay-demo"))
         {
             RunOverlayDemo();
+            return;
+        }
+
+        if (HasArgument(e.Args, "--mcp")
+            || (_settings.General.EnableMcpServer && Console.IsInputRedirected))
+        {
+            StartMcpServer();
             return;
         }
 
@@ -170,6 +207,11 @@ public partial class App : Application
         if (HasArgument(e.Args, "--show-settings"))
         {
             ShowSettings();
+        }
+
+        if (!_settings.General.HasCompletedOnboarding || HasArgument(e.Args, "--onboarding"))
+        {
+            ShowOnboarding();
         }
     }
 
@@ -247,6 +289,9 @@ public partial class App : Application
         services.AddSingleton<IFastCommandHandler, FastCommandHandler>();
         services.AddSingleton<IAgentObservationSource, AgentObservationSource>();
         services.AddSingleton<AgentRuntimeService>();
+        services.AddSingleton<SessionHistoryStore>();
+        services.AddSingleton<ModelDownloadService>();
+        services.AddSingleton<McpToolHandler>();
         services.AddSingleton<ISpeechSynthesizer, WindowsSapiSpeechSynthesizer>();
         services.AddSingleton(sp => new BargeInController(
             sp.GetRequiredService<IExecutionControl>(),
@@ -270,10 +315,18 @@ public partial class App : Application
 
     private void StartShell()
     {
+        TrayFlyoutWindow? flyout = null;
         _trayIcon = new TrayIconService(
             () => ShowPill(activate: true),
-            ShowSettings,
-            RequestShutdown);
+            () =>
+            {
+                flyout ??= new TrayFlyoutWindow(
+                    _services!.GetRequiredService<PillViewModel>(),
+                    () => ShowPill(activate: true),
+                    ShowSettings,
+                    RequestShutdown);
+                flyout.ShowNearTray();
+            });
         _trayIcon.Initialize();
 
         _pillWindow = _services!.GetRequiredService<PillWindow>();
@@ -669,19 +722,74 @@ public partial class App : Application
             _services!.GetRequiredService<ISettingsStore>(),
             _services!.GetRequiredService<ISecretStore>(),
             _services!.GetRequiredService<ProviderFactory>(),
-            _services!.GetRequiredService<ISpeechSynthesizer>());
+            _services!.GetRequiredService<ISpeechSynthesizer>(),
+            _services!.GetRequiredService<ModelDownloadService>(),
+            _services!.GetRequiredService<SessionHistoryStore>());
         _settingsWindow.SettingsSaved += (_, updated) =>
         {
             _settings = updated;
             _agentRuntime?.UpdateSettings(updated);
             _services?.GetRequiredService<VoiceRuntimeService>().UpdateSettings(updated);
         };
+        _settingsWindow.OnboardingRequested += (_, _) => ShowOnboarding();
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         _settingsWindow.Show();
     }
 
     private void OnActivationRequested(object? sender, EventArgs e) =>
         Dispatcher.BeginInvoke(() => ShowPill(activate: true));
+
+    /// <summary>
+    /// Runs the stdio MCP server without tray or pill. The WPF dispatcher stays
+    /// alive for confirmation dialogs; the server ends when stdin closes.
+    /// </summary>
+    private void StartMcpServer()
+    {
+        var handler = _services!.GetRequiredService<McpToolHandler>();
+        var protocol = new McpProtocol(handler, "opendive", AppInfo.VersionText);
+        var server = new McpStdioServer(
+            protocol,
+            Console.In,
+            Console.Out,
+            _services!.GetRequiredService<ILogger<McpStdioServer>>());
+        var cancellation = new CancellationTokenSource();
+        _ = server.RunAsync(cancellation.Token).ContinueWith(
+            task => Dispatcher.BeginInvoke(() =>
+            {
+                cancellation.Dispose();
+                Shutdown(task.Exception is null ? 0 : 1);
+            }),
+            TaskScheduler.Default);
+    }
+
+    private void ShowOnboarding()
+    {
+        if (_services is null)
+        {
+            return;
+        }
+
+        if (_onboardingWindow is not null)
+        {
+            _onboardingWindow.Activate();
+            return;
+        }
+
+        _onboardingWindow = new OnboardingWindow(
+            _services.GetRequiredService<AppPaths>(),
+            _settings,
+            _services.GetRequiredService<ISettingsStore>(),
+            _services.GetRequiredService<ProviderFactory>(),
+            _services.GetRequiredService<ModelDownloadService>());
+        _onboardingWindow.Completed += (_, updated) =>
+        {
+            _settings = updated;
+            _agentRuntime?.UpdateSettings(updated);
+            _services?.GetRequiredService<VoiceRuntimeService>().UpdateSettings(updated);
+        };
+        _onboardingWindow.Closed += (_, _) => _onboardingWindow = null;
+        _onboardingWindow.Show();
+    }
 
     private void RequestShutdown()
     {

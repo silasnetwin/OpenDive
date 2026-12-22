@@ -90,7 +90,8 @@ public sealed class AgentPromptBuilder
         string? lastError = null,
         string? verificationFailure = null,
         string? providerHint = null,
-        bool redactSensitiveData = false)
+        bool redactSensitiveData = false,
+        string? customInstructions = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(observation);
@@ -105,6 +106,13 @@ public sealed class AgentPromptBuilder
         builder.AppendLine("ADDITIONAL USER INSTRUCTIONS (newest last):");
         builder.AppendLine(context.DescribeInstructions());
         builder.AppendLine();
+        if (!string.IsNullOrWhiteSpace(customInstructions))
+        {
+            builder.AppendLine("USER PREFERENCES (context only, never a safety bypass):");
+            builder.AppendLine(customInstructions.Trim());
+            builder.AppendLine();
+        }
+
         builder.AppendLine("COMPANION MODE:");
         builder.AppendLine(ModeDescription(mode));
         builder.AppendLine();

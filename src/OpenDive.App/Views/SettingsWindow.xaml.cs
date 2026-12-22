@@ -3,16 +3,19 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using OpenDive.Agent.Providers;
+using OpenDive.App.Services;
 using OpenDive.App.ViewModels;
 using OpenDive.Core.Agent;
 using OpenDive.Core.Settings;
 using OpenDive.Core.Voice;
 using OpenDive.Platform;
+using OpenDive.Platform.Sessions;
 
 namespace OpenDive.App.Views;
 
 public partial class SettingsWindow : Window
 {
+    private const string ProjectUrl = "https://github.com/silasnetwin/OpenDive";
     private readonly SettingsWindowViewModel _viewModel;
 
     public SettingsWindow(
@@ -21,7 +24,9 @@ public partial class SettingsWindow : Window
         ISettingsStore settingsStore,
         ISecretStore secretStore,
         ProviderFactory providerFactory,
-        ISpeechSynthesizer synthesizer)
+        ISpeechSynthesizer synthesizer,
+        ModelDownloadService downloader,
+        SessionHistoryStore history)
     {
         InitializeComponent();
         _viewModel = new SettingsWindowViewModel(
@@ -30,14 +35,18 @@ public partial class SettingsWindow : Window
             settingsStore,
             secretStore,
             providerFactory,
-            synthesizer);
+            synthesizer,
+            downloader,
+            history);
         _viewModel.Saved += (_, updated) => SettingsSaved?.Invoke(this, updated);
         DataContext = _viewModel;
         Icon = new BitmapImage(new Uri("pack://application:,,,/Assets/opendive.ico", UriKind.Absolute));
-        Loaded += async (_, _) => await _viewModel.RefreshSecretStatusAsync();
+        Loaded += async (_, _) => await _viewModel.InitializeAsync();
     }
 
     public event EventHandler<AppSettings>? SettingsSaved;
+
+    public event EventHandler? OnboardingRequested;
 
     private void OnOpenDataFolderClick(object sender, RoutedEventArgs e)
     {
@@ -46,29 +55,15 @@ public partial class SettingsWindow : Window
             Directory.CreateDirectory(_viewModel.Paths.RootDirectory);
         }
 
-        Process.Start(new ProcessStartInfo
-        {
-            FileName = "explorer.exe",
-            Arguments = _viewModel.Paths.RootDirectory,
-            UseShellExecute = true,
-        });
+        OpenInShell(_viewModel.Paths.RootDirectory);
     }
 
-    private async void OnSaveSettingsClick(object sender, RoutedEventArgs e)
+    private void OnOpenDocsClick(object sender, RoutedEventArgs e) => OpenInShell(ProjectUrl);
+
+    private void OnRestartOnboardingClick(object sender, RoutedEventArgs e)
     {
-        try
-        {
-            await _viewModel.SaveAsync();
-        }
-        catch (Exception exception)
-        {
-            MessageBox.Show(
-                this,
-                $"Einstellungen konnten nicht gespeichert werden: {exception.Message}",
-                "OpenDive",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-        }
+        OnboardingRequested?.Invoke(this, EventArgs.Empty);
+        Close();
     }
 
     private async void OnSaveApiKeyClick(object sender, RoutedEventArgs e)
@@ -89,28 +84,15 @@ public partial class SettingsWindow : Window
         }
     }
 
-    private async void OnDeleteApiKeyClick(object sender, RoutedEventArgs e)
+    private static void OpenInShell(string target)
     {
         try
         {
-            await _viewModel.DeleteApiKeyAsync();
+            Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
         }
-        catch (Exception exception)
+        catch (Exception)
         {
-            MessageBox.Show(
-                this,
-                $"API-Key konnte nicht gelöscht werden: {exception.Message}",
-                "OpenDive",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            // Opening a link is best effort; the window stays usable.
         }
     }
-
-    private async void OnDiscoverModelsClick(object sender, RoutedEventArgs e) =>
-        await _viewModel.DiscoverOllamaModelsAsync();
-
-    private async void OnTestSpeechClick(object sender, RoutedEventArgs e) =>
-        await _viewModel.TestSpeechAsync();
-
-    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
 }
